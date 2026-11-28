@@ -124,6 +124,6 @@ object Onboarding {
     fun isCurrent(context: Context): Boolean =
         UncachedInputMethodManagerUtils.isThisImeCurrent(context, imm(context))
 
-    /** getSystemService(Class) needs API 23, RCBBoard supports API 21 */
+    /** getSystemService(Class) needs API 23, RCBBoard supported API 21 when this was written (now 24) */
     fun imm(context: Context): InputMethodManager = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
 }

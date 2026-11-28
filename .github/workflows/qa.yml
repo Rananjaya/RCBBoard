@@ -172,7 +172,7 @@ jobs:
           python3 .github/scripts/sign_release.py --apk "$apks" --out-dir "$RUNNER_TEMP/apk" \
             --name "${FILE_NAME%.apk}" --build-tools "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION" \
             --expected-cert-sha256 "$CERT" --package "$APP_ID" \
-            --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" --min-sdk 21
+            --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" --min-sdk 24
           echo "path=$RUNNER_TEMP/apk/$FILE_NAME" >> "$GITHUB_OUTPUT"
 
       - name: Remove debug keystore

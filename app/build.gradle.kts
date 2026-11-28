@@ -54,7 +54,7 @@ android {
 
     defaultConfig {
         applicationId = "com.rananjaya.rcbboard"
-        minSdk = 21
+        minSdk = 24 // Google Play Automatic Protection needs 24 or higher
         targetSdk = 37
         // The release workflow passes -PrcbboardVersionCode / -PrcbboardVersionName (see docs/ci-cd.md).
         // Keep local release builds aligned with the current production candidate.
@@ -176,7 +176,7 @@ android {
 
 dependencies {
     // androidx
-    implementation("androidx.core:core-ktx:1.17.0") // 1.18.0 requires minSdk 23
+    implementation("androidx.core:core-ktx:1.17.0") // kept as upstream (1.18.0+ needs minSdk 23, possible since minSdk 24)
     implementation("androidx.recyclerview:recyclerview:1.4.0")
     implementation("androidx.autofill:autofill:1.3.0")
     implementation("androidx.viewpager2:viewpager2:1.1.0")
@@ -186,14 +186,14 @@ dependencies {
 
     // compose
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-    implementation(platform("androidx.compose:compose-bom:2025.11.01")) // newer requires minSdk 23
+    implementation(platform("androidx.compose:compose-bom:2025.11.01")) // kept as upstream (newer needs minSdk 23, possible since minSdk 24)
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.ui:ui-tooling-preview")
     debugImplementation("androidx.compose.ui:ui-tooling")
     "debugNoMinifyImplementation"("androidx.compose.ui:ui-tooling")
     implementation("androidx.navigation:navigation-compose:2.9.8")
     implementation("sh.calvin.reorderable:reorderable:3.1.0") // for easier re-ordering
-    implementation("com.github.skydoves:colorpicker-compose:1.1.3") // for user-defined colors, newer requires minSdk 23
+    implementation("com.github.skydoves:colorpicker-compose:1.1.3") // for user-defined colors; kept as upstream (newer needs minSdk 23, possible since minSdk 24)
 
     // test
     testImplementation(kotlin("test"))

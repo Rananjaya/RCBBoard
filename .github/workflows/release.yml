@@ -47,7 +47,7 @@ env:
   ANDROID_PACKAGES: "platform-tools platforms;android-37.0 build-tools;36.0.0 ndk;28.0.13004108"
   BUILD_TOOLS_VERSION: "36.0.0"
   APP_PACKAGE: com.rananjaya.rcbboard
-  MIN_SDK: "21"
+  MIN_SDK: "24"
   # SHA-256 of the existing RCBBoard release signing certificate (also in README.md).
   EXPECTED_CERT_SHA256: 0b01373116d4a7b57646c4c7e2ffc28af91870bdbeabb4b8c05c00f313e2291b
   # bundletool validates the App Bundle for Google Play; pinned by version and SHA-256.
@@ -287,7 +287,7 @@ jobs:
           | **App Bundle** | \`RCBBoard-$VERSION.aab\` (for Google Play; cannot be installed directly) |
 
           ### Install
-          1. Download \`RCBBoard-$VERSION.apk\` on your Android device (Android 5.0 or newer).
+          1. Download \`RCBBoard-$VERSION.apk\` on your Android device (Android 7.0 or newer).
           2. Open it and allow installing apps from that source if Android asks. It installs as an update over an existing RCBBoard installation, keeping your settings and learned words.
           3. Enable **RCBBoard** in *Settings → System → Keyboard → On-screen keyboard* and select it.
 
