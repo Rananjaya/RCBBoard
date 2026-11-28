@@ -206,7 +206,21 @@ jobs:
         run: >-
           ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease
           -PrcbboardVersionCode="$VERSION_CODE" -PrcbboardVersionName="$VERSION"
-          -PrcbboardGlideTyping=false
+          -PrcbboardGlideTyping=false -PrcbboardFretPredictions=false
+
+      # Public releases never include the Fret style's predictions on the keys (In-Letter, In-Column, flick up),
+      # see RcbFeatures.FRET_PREDICTIONS_ENABLED. Stops if the release build was made with them switched on.
+      - name: Check that the Fret predictions are disabled
+        run: |
+          config=app/build/generated/source/buildConfig/release/helium314/keyboard/latin/BuildConfig.java
+          grep -F 'public static final boolean RCB_FRET_PREDICTIONS_ENABLED = false;' "$config" || {
+            echo "::error title=Release::RCB_FRET_PREDICTIONS_ENABLED is not false in the release build"; exit 1; }
+          # and in the code itself: R8 removes the classes that draw and fly the predicted words when the flag is off
+          mapping=app/build/outputs/mapping/release/mapping.txt
+          [ -s "$mapping" ] || { echo "::error title=Release::R8 mapping not found: $mapping"; exit 1; }
+          if grep -E '^helium314\.keyboard\.keyboard\.(FretPredictionRenderer|FretFlyUpView)( |\$)' "$mapping"; then
+            echo "::error title=Release::the release build still contains the Fret prediction drawing code"; exit 1
+          fi
 
       - name: Locate the unsigned APK and App Bundle
         id: outputs

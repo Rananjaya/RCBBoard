@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.FretPredictions
+import helium314.keyboard.latin.define.RcbFeatures
 import helium314.keyboard.keyboard.KeyboardTheme
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.latin.R
@@ -62,7 +63,7 @@ fun AppearanceScreen(
     val items = listOf(
         R.string.settings_screen_theme,
         Settings.PREF_THEME_STYLE,
-        if (rcbClassic) Settings.PREF_FRET_PREDICTIONS else null,
+        if (rcbClassic && RcbFeatures.FRET_PREDICTIONS_ENABLED) Settings.PREF_FRET_PREDICTIONS else null,
         Settings.PREF_ICON_STYLE,
         Settings.PREF_ACCENT_SHIFTED_ICON,
         Settings.PREF_CUSTOM_ICON_NAMES,

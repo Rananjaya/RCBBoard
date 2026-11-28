@@ -116,6 +116,23 @@ class PackageIdTest(unittest.TestCase):
         with open(APP_BUILD_FILE, encoding="utf-8") as f:
             self.assertIn('gradleProperty("rcbboardGlideTyping").orNull?.toBoolean() ?: false', f.read())
 
+    def test_release_build_disables_fret_predictions(self):
+        # Public releases never include the Fret predictions on the keys, whatever the build file default says,
+        # and the release stops unless the built configuration really has them off.
+        text = read("release.yml")
+        build = step(text, "Build universal release APK")
+        self.assertIn(":app:bundleRelease", build)
+        self.assertIn("-PrcbboardFretPredictions=false", build)
+        self.assertNotIn("-PrcbboardFretPredictions=true", text)
+        check = step(text, "Check that the Fret predictions are disabled")
+        self.assertIn("RCB_FRET_PREDICTIONS_ENABLED = false;", check)
+        self.assertIn("exit 1", check)
+        self.assertIn("app/build/outputs/mapping/release/mapping.txt", check)
+        self.assertIn("FretPredictionRenderer|FretFlyUpView", check)
+        self.assertLess(text.index("Check that the Fret predictions are disabled"), text.index("Sign and verify APK"))
+        with open(APP_BUILD_FILE, encoding="utf-8") as f:
+            self.assertIn('buildConfigField("boolean", "RCB_FRET_PREDICTIONS_ENABLED"', f.read())
+
     def test_debug_workflows_sign_and_check_the_debug_package(self):
         for name in ("development.yml", "qa.yml"):
             text = read(name)

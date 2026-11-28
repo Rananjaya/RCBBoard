@@ -302,7 +302,8 @@ public class SettingsValues {
         mFloatingHeight = mIsFloatingKeyboard ? SettingsKt.readFloatingHeight(context) : 0;
         mKeyboardHeightScale = mIsFloatingKeyboard ? 1f : Settings.readHeightScale(prefs, isLandscape, isFolded);
         mIsRcbClassicStyle = KeyboardTheme.STYLE_RCB_CLASSIC.equals(prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE));
-        mFretPredictionMode = mIsRcbClassicStyle
+        // RCBBoard: always off without the build flag, a saved In-Letter or In-Column choice is ignored
+        mFretPredictionMode = RcbFeatures.FRET_PREDICTIONS_ENABLED && mIsRcbClassicStyle
                 ? FretPredictions.Mode.Companion.fromPref(prefs.getString(Settings.PREF_FRET_PREDICTIONS, Defaults.PREF_FRET_PREDICTIONS))
                 : FretPredictions.Mode.OFF;
         mOneHandedModeEnabled = !mIsFloatingKeyboard && Settings.readOneHandedModeEnabled(prefs, isLandscape, mIsSplitKeyboardEnabled, isFolded);

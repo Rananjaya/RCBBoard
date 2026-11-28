@@ -47,6 +47,7 @@ import helium314.keyboard.keyboard.Keyboard;
 import helium314.keyboard.keyboard.KeyboardId;
 import helium314.keyboard.keyboard.KeyboardLayoutSet;
 import helium314.keyboard.keyboard.FretPredictions;
+import helium314.keyboard.latin.define.RcbFeatures;
 import helium314.keyboard.keyboard.KeyboardSwitcher;
 import helium314.keyboard.keyboard.MainKeyboardView;
 import helium314.keyboard.latin.common.ColorType;
@@ -501,7 +502,7 @@ public class LatinIME extends InputMethodService implements
         mSettings.startListener();
         KeyboardIconsSet.Companion.getInstance().loadIcons(this);
         // RCBBoard: a word flicked up from the Fret keyboard is picked like a word tapped in the suggestion strip
-        FretPredictions.setAcceptor(info -> {
+        if (RcbFeatures.FRET_PREDICTIONS_ENABLED) FretPredictions.setAcceptor(info -> {
             pickSuggestionManually(info);
             return kotlin.Unit.INSTANCE;
         });

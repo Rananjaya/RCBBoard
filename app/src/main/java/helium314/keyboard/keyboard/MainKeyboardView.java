@@ -44,6 +44,7 @@ import helium314.keyboard.keyboard.internal.NonDistinctMultitouchHelper;
 import helium314.keyboard.keyboard.internal.SlidingKeyInputDrawingPreview;
 import helium314.keyboard.keyboard.internal.TimerHandler;
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
+import helium314.keyboard.latin.define.RcbFeatures;
 import helium314.keyboard.latin.R;
 import helium314.keyboard.latin.RichInputMethodSubtype;
 import helium314.keyboard.latin.common.ColorType;
@@ -497,7 +498,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         installPreviewPlacerView();
         // RCBBoard: redraw when the BlackBerry 10 style predicted words of the Fret style change
         // (other styles never get predicted words, see SettingsValues.mFretPredictionMode)
-        FretPredictions.addListener(mFretPredictionsChanged);
+        if (RcbFeatures.FRET_PREDICTIONS_ENABLED) FretPredictions.addListener(mFretPredictionsChanged);
     }
 
     @Override
