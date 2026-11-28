@@ -143,7 +143,9 @@ void expectBundledDictionary(const char *fileName, const long expectedWords) {
 
 // Word counts of the bundled dictionaries; a changed count means the file or the reader changed.
 TEST(BundledDictionaryTest, TestMainSinhala) { expectBundledDictionary("main_si.dict", 83029); }
-TEST(BundledDictionaryTest, TestMainEnglishUs) { expectBundledDictionary("main_en-US.dict", 160715); }
+// English word counts include the modern words added from SCOWL (tools/english-dictionaries/add_vocabulary.py)
+TEST(BundledDictionaryTest, TestMainEnglishUs) { expectBundledDictionary("main_en-US.dict", 163359); }
+TEST(BundledDictionaryTest, TestMainEnglishUk) { expectBundledDictionary("main_en-GB.dict", 160187); }
 TEST(BundledDictionaryTest, TestEmojiSinhala) { expectBundledDictionary("emoji_si.dict", 7458); }
 TEST(BundledDictionaryTest, TestEmojiEnglish) { expectBundledDictionary("emoji_en.dict", 9065); }
 
