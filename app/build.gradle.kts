@@ -66,6 +66,11 @@ android {
         // -PrcbboardGlideTyping=true. It can't be changed in the app.
         val glideTypingEnabled = providers.gradleProperty("rcbboardGlideTyping").orNull?.toBoolean() ?: false
         buildConfigField("boolean", "GLIDE_TYPING_ENABLED", glideTypingEnabled.toString())
+        // RCBBoard: the Fret style's predictions on the keyboard (In-Letter, In-Column, flick up to insert), see
+        // RcbFeatures.FRET_PREDICTIONS_ENABLED. On by default for personal and development builds; public releases
+        // (release.yml) build with -PrcbboardFretPredictions=false. It can't be changed in the app.
+        val fretPredictionsEnabled = providers.gradleProperty("rcbboardFretPredictions").orNull?.toBoolean() ?: true
+        buildConfigField("boolean", "RCB_FRET_PREDICTIONS_ENABLED", fretPredictionsEnabled.toString())
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))

@@ -34,6 +34,7 @@ import helium314.keyboard.keyboard.internal.KeyVisualAttributes;
 import androidx.core.content.ContextCompat;
 import helium314.keyboard.keyboard.internal.PopupKeySpec;
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
+import helium314.keyboard.latin.define.RcbFeatures;
 import helium314.keyboard.latin.R;
 import helium314.keyboard.latin.common.ColorType;
 import helium314.keyboard.latin.common.Colors;
@@ -123,7 +124,7 @@ public class KeyboardView extends View {
         final TypedArray keyboardViewAttr = context.obtainStyledAttributes(attrs,
                 R.styleable.KeyboardView, defStyle, R.style.KeyboardView);
         mFretGeometry = mUppercaseLetterLabels && this instanceof MainKeyboardView;
-        mFretPredictionRenderer = mFretGeometry ? new FretPredictionRenderer() : null;
+        mFretPredictionRenderer = RcbFeatures.FRET_PREDICTIONS_ENABLED && mFretGeometry ? new FretPredictionRenderer() : null;
         mFretMicHint = mFretGeometry ? ContextCompat.getDrawable(context, R.drawable.ic_rcb_classic_hint_mic) : null;
         mFretHideHint = mFretGeometry ? ContextCompat.getDrawable(context, R.drawable.ic_rcb_classic_hint_hide) : null;
         if (mFretGeometry) // light tiles for letters, space, comma and period, dark for the other functional keys

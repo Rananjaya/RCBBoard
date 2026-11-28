@@ -29,6 +29,7 @@ import helium314.keyboard.keyboard.internal.PointerTrackerQueue;
 import helium314.keyboard.keyboard.internal.TimerProxy;
 import helium314.keyboard.keyboard.internal.TypingTimeRecorder;
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
+import helium314.keyboard.latin.define.RcbFeatures;
 import helium314.keyboard.latin.R;
 import helium314.keyboard.latin.common.Constants;
 import helium314.keyboard.latin.suggestions.SuggestedWordInfo;
@@ -747,7 +748,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             setPressedKeyGraphics(key, eventTime);
             mStartX = x;
             mStartY = y;
-            mFretFlickWord = (mKeyboard != null && mKeyboard.mId.getElement().isAlphabet() && !key.isModifier()
+            mFretFlickWord = (RcbFeatures.FRET_PREDICTIONS_ENABLED && mKeyboard != null && mKeyboard.mId.getElement().isAlphabet() && !key.isModifier()
                     && !isSwiper(key.getCode()))
                     ? FretPredictions.wordForTouch(key, x, mKeyboard.mOccupiedWidth) : null;
             mStartTime = SystemClock.elapsedRealtime();

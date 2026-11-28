@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import helium314.keyboard.latin.define.RcbFeatures
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.settings.screens.createAboutSettings
@@ -67,10 +68,14 @@ private fun createSettings(context: Context): List<Setting> {
     val settings = createAboutSettings(context) + createAppearanceSettings(context) +
         createCorrectionSettings(context) + createPreferencesSettings(context) + createToolbarSettings(context) +
         createLayoutSettings(context) + createAdvancedSettings(context)
-    if (JniUtils.sHaveGestureLib) return settings + createGestureTypingSettings(context)
+    // RCBBoard: without the Fret predictions (RcbFeatures.FRET_PREDICTIONS_ENABLED) their setting is not registered,
+    // so the settings search can't find it (AppearanceScreen already hides it)
+    val withFret = if (RcbFeatures.FRET_PREDICTIONS_ENABLED) settings
+        else settings.filterNot { it.key == Settings.PREF_FRET_PREDICTIONS }
+    if (JniUtils.sHaveGestureLib) return withFret + createGestureTypingSettings(context)
     // RCBBoard: without glide typing (RcbFeatures.GLIDE_TYPING_ENABLED) its text correction settings are not
     // registered either, so the settings search can't find them (TextCorrectionScreen already hides them)
-    return settings.filterNot { it.key in glideTypingCorrectionKeys }
+    return withFret.filterNot { it.key in glideTypingCorrectionKeys }
 }
 
 private val glideTypingCorrectionKeys = setOf(

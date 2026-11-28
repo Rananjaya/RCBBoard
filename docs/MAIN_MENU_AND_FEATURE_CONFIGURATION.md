@@ -81,6 +81,51 @@ When `true`, everything works as before, including loading a library from a file
 
 No glide typing code was deleted: the gesture detection (`PointerTracker`, `GestureStrokeRecognitionPoints`, `BatchInputArbiter`), the gesture typing settings screen, the gesture data code and `LoadGestureLibPreference.kt` are all still there.
 
+## Fret predictions – on for personal builds, off for public releases
+
+The Fret style can show predicted words on the keyboard: In-Letter (above the next letter), In-Column (above the
+keyboard) and flicking up from a key to insert the word. As a precaution, public releases leave this out and use the
+normal suggestion strip instead. This is not a finding that the feature infringes anything.
+
+### The flag
+
+| | |
+| --- | --- |
+| Constant | `RcbFeatures.FRET_PREDICTIONS_ENABLED` in `app/src/main/java/helium314/keyboard/latin/define/RcbFeatures.kt` |
+| Set by | the build config field `RCB_FRET_PREDICTIONS_ENABLED` in `app/build.gradle.kts` (`defaultConfig`) |
+| Default | `true` (personal and development builds, the development and QA workflows) |
+| Public releases | `release.yml` builds with `-PrcbboardFretPredictions=false` and stops unless the built `BuildConfig` has it `false` (step "Check that the Fret predictions are disabled", tested by `test_workflows.py`) |
+
+There is no setting for it in the app, and users can't change it.
+
+### Builds
+
+| Build | Command |
+| --- | --- |
+| Personal APK (with Fret predictions) | `./gradlew :app:assembleRelease` |
+| Public APK and AAB (as `release.yml`) | `./gradlew :app:assembleRelease :app:bundleRelease -PrcbboardGlideTyping=false -PrcbboardFretPredictions=false` |
+| Development (debug) APK | `./gradlew :app:assembleDebug` (with predictions), add `-PrcbboardFretPredictions=false` to check the public behaviour |
+| Unit tests, public configuration | `./gradlew --init-script .github/ci-unit-tests.init.gradle :app:testRunTestsUnitTest -Pandroid.onlyEnableUnitTestForTheTestedBuildType=false -PrcbboardFretPredictions=false` |
+
+Release builds also need the version properties (`-PrcbboardVersionCode`, `-PrcbboardVersionName`) and are signed
+separately, as in `release.yml`.
+
+### What the flag controls
+
+When `false`:
+
+- `SettingsValues.mFretPredictionMode` is always off, whatever was saved before (an upgrade from a personal build, or
+  a restored backup, can't switch it back on). The Fret style then shows the normal suggestion strip, exactly as
+  with *Word predictions on the keyboard: Off* in a personal build.
+- *Word predictions on the keyboard* is not shown in Appearance and not registered, so the settings search can't
+  find it (`AppearanceScreen.kt`, `SettingsContainer.kt`).
+- The predicted-word drawing (`FretPredictionRenderer`), the flick-up acceptance (`PointerTracker`), the fly-up
+  animation (`FretFlyUpView`) and the acceptor in `LatinIME` are behind the compile-time constant, so R8 removes the
+  code it can no longer reach.
+
+Unchanged: the Fret look (frets, colours, key sizes, hints, space bar, toolbar, icons, all layouts),
+autocorrection, suggestions, next-word predictions and learning. No code was deleted.
+
 ## Verification (2026-11-25, Android 15 emulator, debug build)
 
 | Check | Result |
