@@ -179,6 +179,34 @@ Project Gutenberg (#1342 Pride and Prejudice by Jane Austen and #1661 The Advent
 Conan Doyle, https://www.gutenberg.org), used without the Project Gutenberg name or licence text. How the dictionaries are rebuilt is in
 `tools/english-dictionaries/README.md`.
 
+## Other bundled dictionaries
+
+`assets/dicts/main_bg.dict`, `main_bn.dict`, `main_de.dict`, `main_el.dict`, `main_es.dict`, `main_fr.dict`,
+`main_hu.dict`, `main_it.dict`, `main_nl.dict`, `main_pl.dict`, `main_pt-BR.dict`, `main_pt-PT.dict`, `main_ro.dict`,
+`main_ru.dict`, `main_sv.dict` and `main_tr.dict` are unchanged from HeliBoard (https://github.com/HeliBorg/HeliBoard),
+which distributes them with the AOSP keyboard they come from (Apache License 2.0). They are used for secondary
+languages and by the spell checker.
+
+## Open-source libraries
+
+| Library | Licence |
+| --- | --- |
+| AOSP LatinIME keyboard (code and native library, via OpenBoard and HeliBoard) | Apache License 2.0; HeliBoard and RCBBoard changes GPL-3.0 |
+| HeliBoard (https://github.com/HeliBorg/HeliBoard) | GPL-3.0 |
+| AndroidX (core, recyclerview, autofill, viewpager2, navigation, Jetpack Compose, Material 3) | Apache License 2.0 |
+| Kotlin standard library, kotlinx.coroutines, kotlinx.serialization | Apache License 2.0 |
+| Reorderable by Calvin Liang (https://github.com/Calvin-LL/Reorderable) | Apache License 2.0 |
+| ColorPicker Compose by skydoves (https://github.com/skydoves/colorpicker-compose) | Apache License 2.0 |
+
+The Apache License 2.0 text is included as `Apache-2.0.txt`; the GPL-3.0 text as `GPL-3.0.txt`. RCBBoard's complete
+source code is available at https://github.com/Rananjaya/RCBBoard under GPL-3.0.
+
+## Fret keyboard style
+
+The Fret style is RCBBoard's own design, inspired by classic physical-keyboard phones. It is drawn entirely by
+RCBBoard's code (frets, keys and hints), uses the device's system font and contains no third-party images, fonts,
+logos, names or other assets.
+
 ## Sinhala (Wijesekara) keyboard layout
 
 `assets/layouts/main/sinhala_wijesekara.json` was written for RCBBoard and is licensed with the app under GPL-3.0. It contains no code or data copied from other projects. Its key positions follow the Wijesekara keyboard standard (SLS 1134). They were checked against these references, which were only read, not copied:

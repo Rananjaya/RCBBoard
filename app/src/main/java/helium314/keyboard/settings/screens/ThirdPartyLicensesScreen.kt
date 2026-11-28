@@ -21,6 +21,7 @@ import helium314.keyboard.settings.SearchScreen
 private val packagedLicenceFiles = listOf(
     "Unicode-3.0-CLDR.txt",
     "Unicode-License-Signal-emoji-search-index.txt",
+    "Apache-2.0.txt",
     "AGPL-3.0.txt",
     "THIRD_PARTY_NOTICES.md",
     "LICENSES-en.txt",
