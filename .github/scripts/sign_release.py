@@ -11,8 +11,8 @@ command line or in the output:
   RCB_KEY_ALIAS          key alias
   RCB_KEY_PASSWORD       key password
 
-Steps: zipalign + apksigner. Afterwards the APK is verified: valid v1 and v2
-signatures, exactly the expected signing certificate (SHA-256), and the package name,
+Steps: zipalign + apksigner. Afterwards the APK is verified: a valid v2 signature (and v1
+below minimum SDK 24), exactly the expected signing certificate (SHA-256), and the package name,
 version, minimum SDK and the four ABIs of the universal build, so that it installs as
 an update over existing RCBBoard installations. Nothing is published if any check fails.
 
@@ -131,6 +131,13 @@ def verify_aab(jdk_bin: str, bundletool_jar: str, aab: str, expected_cert: str, 
         raise CheckError(f"App Bundle ABIs {sorted(abis)}, expected {sorted(EXPECTED_ABIS)}")
 
 
+def required_schemes(min_sdk: int) -> tuple[str, ...]:
+    """The signature schemes the APK must verify with. Android 7.0 (SDK 24) and newer use the v2 scheme; the v1
+    (JAR) scheme is only used below that, and apksigner does not verify it for an APK whose minimum SDK is 24 or
+    higher (it reports v1 as false even though apksigner still adds the v1 signature)."""
+    return ("v1", "v2") if min_sdk < 24 else ("v2",)
+
+
 def verify_apk(bt: str, apk: str, expected_cert: str, package: str, version_code: int,
                version_name: str, min_sdk: int) -> None:
     check_zip(apk)
@@ -138,9 +145,9 @@ def verify_apk(bt: str, apk: str, expected_cert: str, package: str, version_code
     out = run([tool(bt, "apksigner"), "verify", "--verbose", "--print-certs", apk], "apksigner verify")
     if not re.search(r"^Verifies$", out, re.M):
         raise CheckError("apksigner did not report 'Verifies'")
-    for scheme in ("v1", "v2"):
+    for scheme in required_schemes(min_sdk):
         if not re.search(rf"Verified using {scheme} scheme.*: true", out):
-            raise CheckError(f"APK is not signed with the {scheme} scheme (needed for Android 5.0+)")
+            raise CheckError(f"APK is not signed with the {scheme} scheme (needed for minimum SDK {min_sdk})")
     signers = re.findall(r"^Signer #\d+ certificate SHA-256 digest: ([0-9a-f]+)$", out, re.M)
     if signers != [expected_cert]:
         raise CheckError(f"APK signing certificate is {signers}, expected [{expected_cert}]")
