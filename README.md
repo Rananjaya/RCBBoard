@@ -8,7 +8,7 @@
 
 [![Source version 4.3-beta1](https://img.shields.io/badge/source%20version-4.3--beta1-informational)](#download-and-install)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
-[![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84)](#download-and-install)
+[![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3DDC84)](#download-and-install)
 [![No internet permission](https://img.shields.io/badge/internet%20permission-none-brightgreen)](#privacy-and-security)
 
 [Download](#download-and-install) · [Features](#features) · [English and Sinhala](#english-and-sinhala) · [Privacy](#privacy-and-security) · [Contributing](#contributing)
@@ -81,7 +81,7 @@ The seven-page setup tutorial explains how to enable RCBBoard in Android keyboar
 1. Download an APK from the [Releases page](https://github.com/Rananjaya/RCBBoard/releases).
 2. Install it, then enable **RCBBoard** in Android's keyboard settings (usually *Settings → System → Keyboard → On-screen keyboard*) and select it as your keyboard.
 
-RCBBoard needs Android 5.0 or newer. Release APKs are signed with this certificate; you can check it with `apksigner verify --print-certs` ("certificate SHA-256 digest"):
+RCBBoard needs Android 7.0 (API 24) or newer. Release APKs are signed with this certificate; you can check it with `apksigner verify --print-certs` ("certificate SHA-256 digest"):
 
 ```
 0b01373116d4a7b57646c4c7e2ffc28af91870bdbeabb4b8c05c00f313e2291b

@@ -10,8 +10,8 @@ RCBBoard's icon is a keyboard key showing the Sinhala letter **අ** with the La
 | `res/drawable/ic_launcher_rcb_background.xml` | Adaptive icon background |
 | `res/drawable/ic_launcher_rcb_foreground.xml` | Adaptive icon foreground: the key and the letters |
 | `res/drawable/ic_launcher_rcb_monochrome.xml` | Themed icons (Android 13+): the key with the letters cut out |
-| `res/mipmap-anydpi/ic_launcher.xml`, `ic_launcher_round.xml` | Android 5–7.1 (no adaptive icons) |
-| `res/drawable/ic_launcher_rcb_full.xml`, `ic_launcher_rcb_full_round.xml` | The whole icon in one drawable: for Android 5–7.1 and in the app (main menu title) |
+| `res/mipmap-anydpi/ic_launcher.xml`, `ic_launcher_round.xml` | Android 7.0–7.1 (no adaptive icons) |
+| `res/drawable/ic_launcher_rcb_full.xml`, `ic_launcher_rcb_full_round.xml` | The whole icon in one drawable: for Android 7.0–7.1 and in the app (main menu title) |
 
 All of them are vector drawables, so there are no PNG files per screen density. The previous raster icon (`mipmap-*dpi/ic_launcher*.png`, `drawable-nodpi/ic_brand_mark.png`) was removed. The screenshot `docs/images/rcbboard-icon.png` in the README still shows the old icon.
 
@@ -33,4 +33,4 @@ Keep everything inside the 66 dp safe zone of the 108 dp adaptive icon canvas (a
 
 ## Checked
 
-On an Android 15 emulator: the system App info page, the launcher and the main menu title show the icon, with the key inside the circular mask. On that emulator, Pixel Launcher draws a light ring around this debug build's icon. The old icon got the same ring, so it is not caused by the new icon. Themed (monochrome) icons and Android 5–7.1 were not checked on a device.
+On an Android 15 emulator: the system App info page, the launcher and the main menu title show the icon, with the key inside the circular mask. On that emulator, Pixel Launcher draws a light ring around this debug build's icon. The old icon got the same ring, so it is not caused by the new icon. Themed (monochrome) icons and Android 7.0–7.1 were not checked on a device.

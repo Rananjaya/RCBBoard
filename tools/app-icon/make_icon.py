@@ -92,7 +92,7 @@ ADAPTIVE = """<?xml version="1.0" encoding="utf-8"?>
 """
 
 LEGACY = """<?xml version="1.0" encoding="utf-8"?>
-<!-- RCBBoard app icon for Android 5-7.1 (no adaptive icons), see docs/APP_ICON.md -->
+<!-- RCBBoard app icon for Android 7.0-7.1 (no adaptive icons), see docs/APP_ICON.md -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@drawable/{0}" />
 </layer-list>

@@ -12,7 +12,7 @@ This report covers the comparison of RCBBoard with the original HeliBoard projec
 ## 1. Current RCBBoard project status
 
 - **Repository:** `Rananjaya/RCBBoard`, a GitHub fork of HeliBoard. The working tree was clean on `develop`, up to date with `origin/develop`.
-- **Build:** Gradle 9.7.1 (wrapper checksum pinned), Android Gradle Plugin 9.1.1, Kotlin 2.4.0, `compileSdk`/`targetSdk` 37, `minSdk` 21, NDK 28.0.13004108, Java 17 bytecode.
+- **Build:** Gradle 9.7.1 (wrapper checksum pinned), Android Gradle Plugin 9.1.1, Kotlin 2.4.0, `compileSdk`/`targetSdk` 37, `minSdk` 24 (was 21 until Google Play required 24), NDK 28.0.13004108, Java 17 bytecode.
 - **Application ID:** `com.rananjaya.rcbboard` (unchanged by this work). Version in source: `4.3-beta1` / 4300; releases set the version from the release workflow (latest tag `rcbboard-v5.0.0`).
 - **History with upstream:**
   - On 2026-11-04 upstream `main` up to `ba2500bb` was merged (`1d6e12dc`), and right after that the keyboard code was returned to its state before that merge (`7214a540`, "return to the keyboard from before the latest upstream merge"). The code base is therefore upstream `5790f31a` (2026-10-31) plus RCBBoard's work, although Git sees `ba2500bb` as the merge base.
