@@ -25,6 +25,7 @@ abstract class SyncThirdPartyLicensesTask : DefaultTask() {
 
 val thirdPartyLicenceNames = listOf(
     "THIRD_PARTY_NOTICES.md",
+    "Apache-2.0.txt",
     "AGPL-3.0.txt",
     "Unicode-3.0-CLDR.txt",
     "Unicode-License-Signal-emoji-search-index.txt",
