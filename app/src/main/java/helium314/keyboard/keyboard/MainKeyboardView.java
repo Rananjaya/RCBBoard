@@ -363,6 +363,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     public void onKeyPressed(@NonNull final Key key, final boolean withPreview) {
         key.onPressed();
         invalidateKey(key);
+        onMechanicalKeyPressed(key);
 
         final Keyboard keyboard = getKeyboard();
         if (keyboard == null) {

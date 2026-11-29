@@ -20,6 +20,7 @@ import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.Colors
 import helium314.keyboard.latin.common.DefaultColors
 import helium314.keyboard.latin.common.DynamicColors
+import helium314.keyboard.latin.common.MechanicalColors
 import helium314.keyboard.latin.common.RcbClassicColors
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
@@ -50,6 +51,8 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
         const val STYLE_ROUNDED = "Rounded"
         /** RCBBoard: BlackBerry 10 inspired style with fixed colors, see [helium314.keyboard.latin.common.RcbClassicColors] */
         const val STYLE_RCB_CLASSIC = "RCBClassic"
+        /** RCBBoard: mechanical gaming keyboard with RGB light, fixed dark colours, see [MechanicalKeyDrawable] */
+        const val STYLE_MECHANICAL = "Mechanical"
 
         // new themes that are just colors
         const val THEME_LIGHT = "light"
@@ -85,7 +88,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             if (!isNight) THEME_SAND else null,
             THEME_VIOLETTE
         )
-        val STYLES = arrayOf(STYLE_MATERIAL, STYLE_HOLO, STYLE_ROUNDED, STYLE_RCB_CLASSIC)
+        val STYLES = arrayOf(STYLE_MATERIAL, STYLE_HOLO, STYLE_ROUNDED, STYLE_RCB_CLASSIC, STYLE_MECHANICAL)
 
         // These should be aligned with Keyboard.themeId and Keyboard.Case.keyboardTheme
         // attributes' values in attrs.xml.
@@ -126,6 +129,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             val matchingId = when (style) {
                 STYLE_HOLO -> THEME_ID_HOLO_BASE
                 STYLE_RCB_CLASSIC -> THEME_ID_RCB_CLASSIC // key borders are part of the style
+                STYLE_MECHANICAL -> THEME_ID_LXX_BASE_BORDER // Material layout with key gaps, keycaps drawn in code
                 STYLE_ROUNDED -> if (borders) THEME_ID_ROUNDED_BASE_BORDER else THEME_ID_ROUNDED_BASE
                 else -> if (borders) THEME_ID_LXX_BASE_BORDER else THEME_ID_LXX_BASE
             }
@@ -149,9 +153,29 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             // RCB Classic has fixed colors: they are part of the BlackBerry 10 look, and the key drawables are not tinted
             if (themeStyle == STYLE_RCB_CLASSIC)
                 return RcbClassicColors(context)
+            if (themeStyle == STYLE_MECHANICAL)
+                return mechanicalColors(
+                    if (prefs.getString(Settings.PREF_MECHANICAL_LIGHTING, Defaults.PREF_MECHANICAL_LIGHTING) == MechanicalLighting.Mode.STATIC.prefValue)
+                        prefs.getInt(Settings.PREF_MECHANICAL_COLOR, Defaults.PREF_MECHANICAL_COLOR)
+                    else MechanicalRgb.fromPref(prefs.getString(Settings.PREF_MECHANICAL_RGB, Defaults.PREF_MECHANICAL_RGB)).colorAt(1f)
+                )
 
             return getThemeColors(themeName!!, themeStyle!!, context, prefs, isNight)
         }
+
+        /** Mechanical style: AMOLED black and white labels for every preset, only the accent follows the RGB light */
+        fun mechanicalColors(accent: Int): Colors = MechanicalColors(DefaultColors(
+            themeStyle = STYLE_MECHANICAL,
+            hasKeyBorders = true,
+            accent = accent,
+            background = Color.BLACK,
+            keyBackground = 0xFF1E1F23.toInt(),
+            functionalKey = 0xFF131417.toInt(),
+            spaceBar = 0xFF1E1F23.toInt(),
+            keyText = 0xFFF2F3F5.toInt(),
+            keyHintText = 0xFF8A8F98.toInt(),
+            suggestionText = 0xFFE8E9EC.toInt(),
+        ), accent)
 
         private fun getThemeColors(themeName: String, themeStyle: String, context: Context, prefs: SharedPreferences, isNight: Boolean): Colors {
             val hasBorders = prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS)

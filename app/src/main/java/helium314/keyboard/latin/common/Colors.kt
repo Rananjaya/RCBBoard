@@ -743,3 +743,18 @@ class RcbClassicColors private constructor(
         }
     }
 }
+
+/**
+ * RCBBoard: colours of the Mechanical style. Like [DefaultColors], except that the enter key icon is lit in the
+ * accent colour of the RGB light (the key itself is a black keycap drawn by MechanicalKeyDrawable).
+ */
+class MechanicalColors(private val base: DefaultColors, accent: Int) : Colors by base {
+    private val accentFilter = colorFilter(accent)
+
+    override fun setColor(drawable: Drawable, color: ColorType) {
+        if (color == ACTION_KEY_ICON) {
+            DrawableCompat.setTintList(drawable, null)
+            drawable.colorFilter = accentFilter
+        } else base.setColor(drawable, color)
+    }
+}

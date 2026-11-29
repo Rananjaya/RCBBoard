@@ -24,6 +24,7 @@ import androidx.annotation.StringRes;
 
 import helium314.keyboard.compat.ConfigurationCompatKt;
 import helium314.keyboard.keyboard.KeyboardActionListener;
+import helium314.keyboard.keyboard.MechanicalLighting;
 import helium314.keyboard.keyboard.internal.PopupKeySpec;
 import helium314.keyboard.latin.AudioAndHapticFeedbackManager;
 import helium314.keyboard.latin.InputAttributes;
@@ -57,6 +58,17 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_THEME_STYLE = "theme_style";
     /** RCBBoard: BlackBerry 10 style word predictions of the Fret (RCB Classic) style: in_letter, in_column or off */
     public static final String PREF_FRET_PREDICTIONS = "fret_predictions";
+    // RCBBoard: Mechanical style
+    public static final String PREF_MECHANICAL_LIGHTING = "mechanical_lighting";
+    /** the lighting mode to restore when the toolbar's light key turns the light on again */
+    public static final String PREF_MECHANICAL_LIGHTING_BEFORE_OFF = "mechanical_lighting_before_off";
+    public static final String PREF_MECHANICAL_RGB = "mechanical_rgb";
+    public static final String PREF_MECHANICAL_COLOR = "mechanical_color";
+    public static final String PREF_MECHANICAL_SPEED = "mechanical_speed";
+    public static final String PREF_MECHANICAL_KEYPRESS_ANIMATION = "mechanical_keypress_animation";
+    public static final String PREF_MECHANICAL_BRIGHTNESS = "mechanical_brightness";
+    public static final String PREF_MECHANICAL_KEYPRESS_LIGHT = "mechanical_keypress_light";
+    public static final String PREF_MECHANICAL_SOUND = "mechanical_sound";
     public static final String PREF_ICON_STYLE = "icon_style";
     public static final String PREF_ACCENT_SHIFTED_ICON = "accent_shifted_icon";
     public static final String PREF_THEME_COLORS = "theme_colors";
@@ -333,6 +345,24 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public void toggleAutoCorrect() {
         final boolean oldValue = mPrefs.getBoolean(PREF_AUTO_CORRECTION, Defaults.PREF_AUTO_CORRECTION);
         mPrefs.edit().putBoolean(Settings.PREF_AUTO_CORRECTION, !oldValue).apply();
+    }
+
+    /** RCBBoard Mechanical: turns the RGB light off, or back on with the mode it had before */
+    public void toggleMechanicalLight() {
+        final String mode = mPrefs.getString(PREF_MECHANICAL_LIGHTING, Defaults.PREF_MECHANICAL_LIGHTING);
+        final String off = MechanicalLighting.Mode.OFF.getPrefValue();
+        if (off.equals(mode))
+            mPrefs.edit().putString(PREF_MECHANICAL_LIGHTING,
+                    mPrefs.getString(PREF_MECHANICAL_LIGHTING_BEFORE_OFF, Defaults.PREF_MECHANICAL_LIGHTING)).apply();
+        else
+            mPrefs.edit().putString(PREF_MECHANICAL_LIGHTING_BEFORE_OFF, mode).putString(PREF_MECHANICAL_LIGHTING, off).apply();
+    }
+
+    /** RCBBoard Mechanical: switches to the next lighting pattern (turning the light on if it was off) */
+    public void nextMechanicalLighting() {
+        final MechanicalLighting.Mode mode = MechanicalLighting.Mode.fromPref(
+                mPrefs.getString(PREF_MECHANICAL_LIGHTING, Defaults.PREF_MECHANICAL_LIGHTING));
+        mPrefs.edit().putString(PREF_MECHANICAL_LIGHTING, mode.next().getPrefValue()).apply();
     }
 
     public static boolean readGestureDynamicPreviewEnabled(final SharedPreferences prefs) {
