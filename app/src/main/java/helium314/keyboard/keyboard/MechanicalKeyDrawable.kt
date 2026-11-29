@@ -8,24 +8,30 @@ import android.content.res.Resources
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
+import android.graphics.LinearGradient
+import android.graphics.Matrix
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import androidx.annotation.ColorInt
 import androidx.core.graphics.ColorUtils
 
 /**
- * RCBBoard: a key of the Mechanical style, drawn as a raised matte black keycap lit from underneath.
+ * RCBBoard: a key of the Mechanical style, drawn as a raised matte keycap lit from underneath.
  *
- * The cap has cut (chamfered) corners: a darker body (the side walls) and a lighter top surface with a faint
- * highlight on its upper edge. Below the cap, in the key gap, an RGB light strip shines out from under its lower
- * edge. When pressed (and [pressAnimation] is on), the top surface moves down by [pressTravel].
+ * Like a real keycap, the cap has a body (side walls) that gets darker towards the bottom, and a top surface with
+ * soft shading (lighter at the top, darker at the bottom), a light rim on its upper edge and a dark edge around it.
+ * Below the cap an RGB light shines out: a bright line along the lower edge, light reflected on the lower wall of
+ * the cap and a soft bloom spreading below. When pressed (and [pressAnimation] is on), the top surface sinks by
+ * [pressTravel] and more light escapes.
  *
  * Everything is drawn inside the bounds, so redrawing a single key never leaves light outside it.
  * The light is set per key with [light] just before drawing, its alpha is the strength of the light
- * (see [MechanicalLighting.lightAt]); nothing is allocated in [draw].
+ * (see [MechanicalLighting.lightAt]). The shading gradients are created once and only moved and scaled per key;
+ * nothing is allocated in [draw].
  */
 class MechanicalKeyDrawable(
     res: Resources,
@@ -42,20 +48,32 @@ class MechanicalKeyDrawable(
      */
     private var unit = density
     private val side get() = 1f * unit
-    private val glowHeight get() = 5f * unit
-    private val chamfer get() = 3.5f * unit
-    private val bevel get() = 1.6f * unit
-    private val skirtDepth get() = 3f * unit
+    private val glowHeight get() = 6f * unit
+    private val radius get() = 5f * unit
+    private val bevel get() = 1.8f * unit
+    private val skirtDepth get() = 4f * unit
     /** how far the top surface moves down when pressed, labels move by the same amount */
     val pressTravel get() = if (pressAnimation) 2.2f * unit else 0f
 
+    private val faceColor = if (kind == Kind.LETTER) caps.face else caps.faceFunctional
+    private val bodyColor = if (kind == Kind.LETTER) caps.body else caps.bodyFunctional
+    /** vertical gradients from y = 0 to y = 1, moved and scaled to each key with [gradientMatrix] */
+    private val faceShader = LinearGradient(0f, 0f, 0f, 1f,
+        intArrayOf(ColorUtils.blendARGB(faceColor, Color.WHITE, caps.faceSheen), faceColor,
+            ColorUtils.blendARGB(faceColor, Color.BLACK, 0.18f)),
+        floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP)
+    private val bodyShader = LinearGradient(0f, 0f, 0f, 1f,
+        intArrayOf(ColorUtils.blendARGB(bodyColor, Color.WHITE, caps.faceSheen), bodyColor,
+            ColorUtils.blendARGB(bodyColor, Color.BLACK, 0.45f)),
+        floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP)
+    private val gradientMatrix = Matrix()
+
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val body = Path()
-    private val face = Path()
-    /** the slightly concave (sculpted) middle of the top surface */
-    private val dish = Path()
-    private var faceCenterX = 0f
-    private var faceCenterY = 0f
+    private val shaded = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val bodyRect = RectF()
+    private val faceRect = RectF()
+    private val rect = RectF()
     private var capBottom = 0f
     /** the light under this key, alpha is its strength; set per key just before drawing */
     @ColorInt var light = 0
@@ -74,66 +92,84 @@ class MechanicalKeyDrawable(
     override fun onBoundsChange(b: Rect) {
         unit = density * (b.height() / (FULL_SIZE_KEY_HEIGHT_DP * density)).coerceIn(MIN_SCALE, 1f)
         capBottom = b.bottom - glowHeight
-        octagon(body, b.left + side, b.top + side, b.right - side, capBottom, chamfer)
-        val faceTop = b.top + side + bevel * 0.6f
-        val faceBottom = capBottom - skirtDepth
-        octagon(face, b.left + side + bevel, faceTop, b.right - side - bevel, faceBottom, chamfer - bevel * 0.4f)
-        val dishInset = bevel + 2.2f * unit
-        octagon(dish, b.left + side + dishInset, faceTop + 2.2f * unit, b.right - side - dishInset,
-            faceBottom - 1.6f * unit, (chamfer - bevel).coerceAtLeast(unit))
-        faceCenterX = b.exactCenterX()
-        faceCenterY = (faceTop + faceBottom) / 2
+        bodyRect.set(b.left + side, b.top + side, b.right - side, capBottom)
+        faceRect.set(bodyRect.left + bevel, bodyRect.top + bevel * 0.5f, bodyRect.right - bevel, capBottom - skirtDepth)
     }
 
     override fun draw(canvas: Canvas) {
         val b = bounds
         if (b.width() <= 0 || b.height() <= 0) return
         val strength = Color.alpha(light) / 255f
-        val left = b.left + side + chamfer
-        val right = b.right - side - chamfer
-
-        // light shining out from under the cap: a soft halo fading downwards, and a bright strip at the edge;
+        val opaqueLight = light or OPAQUE
+        // the light runs under nearly the whole width of the cap
+        val left = bodyRect.left + 1.5f * unit
+        val right = bodyRect.right - 1.5f * unit
         // a pressed cap sits closer to the light, so more of it escapes
-        val spread = if (isDown) 1.5f else 1f
-        for (i in HALO_ALPHA.indices) {
-            paint.color = withAlpha(light, HALO_ALPHA[i] * strength * spread)
-            val grow = (i + 1) * unit * spread
-            canvas.drawRect(left - grow, capBottom - unit, right + grow, capBottom + glowHeight * (i + 1) / HALO_ALPHA.size, paint)
+        val spread = if (isDown) 1.4f else 1f
+
+        // bloom: light spreading out below the cap, getting softer and wider further down
+        for (i in BLOOM_ALPHA.indices) {
+            val grow = (i + 1) * 0.8f * unit * spread
+            val bottom = capBottom + glowHeight * (i + 1) / BLOOM_ALPHA.size
+            paint.color = withAlpha(light, BLOOM_ALPHA[i] * strength * spread)
+            rect.set(left - grow, capBottom - 2f * unit, right + grow, bottom)
+            canvas.drawRoundRect(rect, rect.height() / 2, rect.height() / 2, paint)
         }
+
+        // cap body: side walls, lighter at the top and dark at the bottom
+        shade(bodyShader, bodyRect)
+        canvas.drawRoundRect(bodyRect, radius, radius, shaded)
+        // the lower wall reflects the light from below, strongest at the bottom edge
+        for (i in REFLECTION_ALPHA.indices) {
+            val top = capBottom - skirtDepth * (REFLECTION_ALPHA.size - i) / REFLECTION_ALPHA.size
+            paint.color = withAlpha(light, REFLECTION_ALPHA[i] * strength)
+            rect.set(bodyRect.left + unit, top, bodyRect.right - unit, capBottom)
+            canvas.drawRoundRect(rect, radius * 0.8f, radius * 0.8f, paint)
+        }
+        // bright line where the light comes out under the cap, with a hot white core
         paint.color = withAlpha(light, strength)
-        canvas.drawRect(left, capBottom - unit, right, capBottom + 2f * unit, paint)
+        rect.set(left, capBottom - 1.2f * unit, right, capBottom + 1.4f * unit)
+        canvas.drawRoundRect(rect, rect.height() / 2, rect.height() / 2, paint)
+        paint.color = withAlpha(ColorUtils.blendARGB(opaqueLight, Color.WHITE, 0.55f), strength * 0.9f)
+        rect.set(left + 2f * radius, capBottom - 0.4f * unit, right - 2f * radius, capBottom + 0.5f * unit)
+        canvas.drawRoundRect(rect, rect.height() / 2, rect.height() / 2, paint)
 
-        // cap body, its lower wall catches some of the light
-        paint.color = if (kind == Kind.LETTER) caps.body else caps.bodyFunctional
-        canvas.drawPath(body, paint)
-        paint.color = withAlpha(light, 0.16f * strength)
-        canvas.drawRect(left, capBottom - skirtDepth, right, capBottom, paint)
-
-        // top surface, sinks into the body when pressed: it moves down, looks a little smaller (further away)
-        // and loses the highlight on its upper edge, while a shadow shows in the gap above it
+        // top surface, sinks into the body when pressed: it moves down and looks a little smaller (further away),
+        // its rim highlight goes and a shadow shows in the gap above it
         val down = isDown && pressTravel > 0f
         val travel = if (isDown) pressTravel else 0f
-        val faceTop = b.top + side + bevel * 0.6f
         if (down) {
             paint.color = caps.shadow
-            canvas.drawRect(b.left + side + chamfer, b.top + side, b.right - side - chamfer, faceTop + travel, paint)
+            rect.set(faceRect.left, bodyRect.top, faceRect.right, faceRect.top + travel + radius)
+            canvas.drawRoundRect(rect, radius, radius, paint)
         }
         canvas.save()
         canvas.translate(0f, travel)
-        if (down) canvas.scale(PRESSED_SCALE, PRESSED_SCALE, faceCenterX, faceCenterY)
-        val top = if (kind == Kind.LETTER) caps.face else caps.faceFunctional
-        val lit = isDown && strength > 0f
-        paint.color = if (lit) ColorUtils.blendARGB(top, light or OPAQUE, 0.12f * strength) else top
-        canvas.drawPath(face, paint)
-        // sculpted dish: slightly darker middle, lit along its lower rim like a real concave keycap
-        paint.color = ColorUtils.blendARGB(paint.color, OPAQUE, caps.dishShade)
-        canvas.drawPath(dish, paint)
+        if (down) canvas.scale(PRESSED_SCALE, PRESSED_SCALE, faceRect.centerX(), faceRect.centerY())
+        shade(faceShader, faceRect)
+        canvas.drawRoundRect(faceRect, radius * 0.8f, radius * 0.8f, shaded)
+        if (down && strength > 0f) { // the pressed key is lit a little from below
+            paint.color = withAlpha(light, 0.1f * strength)
+            canvas.drawRoundRect(faceRect, radius * 0.8f, radius * 0.8f, paint)
+        }
+        // dark edge around the surface, and a light rim along its upper edge
+        edge.strokeWidth = unit * 0.8f
+        edge.color = caps.edge
+        canvas.drawRoundRect(faceRect, radius * 0.8f, radius * 0.8f, edge)
         if (!down) {
-            // light on the upper bevel edge
             paint.color = caps.highlight
-            canvas.drawRect(b.left + side + bevel + chamfer, faceTop, b.right - side - bevel - chamfer, faceTop + density, paint)
+            rect.set(faceRect.left + radius * 0.6f, faceRect.top + unit * 0.3f, faceRect.right - radius * 0.6f, faceRect.top + unit)
+            canvas.drawRoundRect(rect, rect.height() / 2, rect.height() / 2, paint)
         }
         canvas.restore()
+    }
+
+    /** moves and scales [shader] (a gradient from y = 0 to 1) to cover [area] and sets it on [shaded] */
+    private fun shade(shader: Shader, area: RectF) {
+        gradientMatrix.setScale(1f, area.height())
+        gradientMatrix.postTranslate(0f, area.top)
+        shader.setLocalMatrix(gradientMatrix)
+        shaded.shader = shader
     }
 
     override fun setAlpha(alpha: Int) {}
@@ -150,20 +186,7 @@ class MechanicalKeyDrawable(
         private const val FULL_SIZE_KEY_HEIGHT_DP = 50f
         private const val MIN_SCALE = 0.7f
         private const val OPAQUE = 0xFF000000.toInt()
-        private val HALO_ALPHA = floatArrayOf(0.6f, 0.32f, 0.14f)
-
-        /** rectangle with cut corners */
-        private fun octagon(path: Path, l: Float, t: Float, r: Float, b: Float, c: Float) {
-            path.reset()
-            path.moveTo(l + c, t)
-            path.lineTo(r - c, t)
-            path.lineTo(r, t + c)
-            path.lineTo(r, b - c)
-            path.lineTo(r - c, b)
-            path.lineTo(l + c, b)
-            path.lineTo(l, b - c)
-            path.lineTo(l, t + c)
-            path.close()
-        }
+        private val BLOOM_ALPHA = floatArrayOf(0.6f, 0.38f, 0.22f, 0.12f, 0.06f)
+        private val REFLECTION_ALPHA = floatArrayOf(0.12f, 0.22f, 0.38f)
     }
 }
