@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Rananjaya Bandara (Ranger Apps)
 # SPDX-License-Identifier: GPL-3.0-only
+# Additional terms (GPL-3.0 section 7): the copyright line and author attribution must be kept unchanged,
+# see licenses/MECHANICAL_GAMING_TERMS.md. Mechanical Gaming keyboard style by Rananjaya Bandara (Ranger Apps).
 """Synthesises the Mechanical style's switch sounds into app/src/main/res/raw/.
 
 Original sounds, made only from code (no recordings), modelled on a tactile mechanical switch:
