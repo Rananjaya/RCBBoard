@@ -20,7 +20,6 @@ import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.Colors
 import helium314.keyboard.latin.common.DefaultColors
 import helium314.keyboard.latin.common.DynamicColors
-import helium314.keyboard.latin.common.MechanicalColors
 import helium314.keyboard.latin.common.RcbClassicColors
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
@@ -154,28 +153,25 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             if (themeStyle == STYLE_RCB_CLASSIC)
                 return RcbClassicColors(context)
             if (themeStyle == STYLE_MECHANICAL)
-                return mechanicalColors(
-                    if (prefs.getString(Settings.PREF_MECHANICAL_LIGHTING, Defaults.PREF_MECHANICAL_LIGHTING) == MechanicalLighting.Mode.STATIC.prefValue)
-                        prefs.getInt(Settings.PREF_MECHANICAL_COLOR, Defaults.PREF_MECHANICAL_COLOR)
-                    else MechanicalRgb.fromPref(prefs.getString(Settings.PREF_MECHANICAL_RGB, Defaults.PREF_MECHANICAL_RGB)).colorAt(1f)
-                )
+                return mechanicalColors(MechanicalRgb.fromPref(prefs.getString(Settings.PREF_MECHANICAL_RGB, Defaults.PREF_MECHANICAL_RGB)).colorAt(1f),
+                    MechanicalKeycaps.current(context))
 
             return getThemeColors(themeName!!, themeStyle!!, context, prefs, isNight)
         }
 
-        /** Mechanical style: AMOLED black and white labels for every preset, only the accent follows the RGB light */
-        fun mechanicalColors(accent: Int): Colors = MechanicalColors(DefaultColors(
+        /** Mechanical style: colours of the [MechanicalKeycaps] (AMOLED black or light); the accent (gesture trail) follows the preset */
+        fun mechanicalColors(accent: Int, caps: MechanicalKeycaps): Colors = DefaultColors(
             themeStyle = STYLE_MECHANICAL,
             hasKeyBorders = true,
             accent = accent,
-            background = Color.BLACK,
-            keyBackground = 0xFF1E1F23.toInt(),
-            functionalKey = 0xFF131417.toInt(),
-            spaceBar = 0xFF1E1F23.toInt(),
-            keyText = 0xFFF2F3F5.toInt(),
-            keyHintText = 0xFF8A8F98.toInt(),
-            suggestionText = 0xFFE8E9EC.toInt(),
-        ), accent)
+            background = caps.background,
+            keyBackground = caps.face,
+            functionalKey = caps.faceFunctional,
+            spaceBar = caps.face,
+            keyText = caps.legend,
+            keyHintText = caps.hint,
+            suggestionText = if (caps == MechanicalKeycaps.DARK) 0xFFE8E9EC.toInt() else caps.legend,
+        )
 
         private fun getThemeColors(themeName: String, themeStyle: String, context: Context, prefs: SharedPreferences, isNight: Boolean): Colors {
             val hasBorders = prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS)

@@ -68,6 +68,8 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_MECHANICAL_KEYPRESS_ANIMATION = "mechanical_keypress_animation";
     public static final String PREF_MECHANICAL_BRIGHTNESS = "mechanical_brightness";
     public static final String PREF_MECHANICAL_KEYPRESS_LIGHT = "mechanical_keypress_light";
+    public static final String PREF_MECHANICAL_RGB_LETTERING = "mechanical_rgb_lettering";
+    public static final String PREF_MECHANICAL_KEYCAPS = "mechanical_keycaps";
     public static final String PREF_MECHANICAL_SOUND = "mechanical_sound";
     public static final String PREF_ICON_STYLE = "icon_style";
     public static final String PREF_ACCENT_SHIFTED_ICON = "accent_shifted_icon";

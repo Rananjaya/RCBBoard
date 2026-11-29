@@ -19,8 +19,9 @@ import android.view.View
  */
 class MechanicalPreviewView(context: Context) : View(context) {
     private val density = resources.displayMetrics.density
-    private val letter = MechanicalKeyDrawable(resources, MechanicalKeyDrawable.Kind.LETTER, true)
-    private val functional = MechanicalKeyDrawable(resources, MechanicalKeyDrawable.Kind.FUNCTIONAL, true)
+    private var caps = MechanicalKeycaps.current(context)
+    private var letter = MechanicalKeyDrawable(resources, MechanicalKeyDrawable.Kind.LETTER, true, caps)
+    private var functional = MechanicalKeyDrawable(resources, MechanicalKeyDrawable.Kind.FUNCTIONAL, true, caps)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD) // same lettering as the keyboard
@@ -31,13 +32,14 @@ class MechanicalPreviewView(context: Context) : View(context) {
     private var pressedColumn = -1
     private val frame = Runnable { invalidate() }
 
-    init {
-        setBackgroundColor(Color.BLACK)
-    }
 
     /** reads the current settings again, call after a Mechanical setting changed */
     fun reload() {
         lighting = MechanicalLighting.create(context)
+        caps = MechanicalKeycaps.current(context)
+        letter = MechanicalKeyDrawable(resources, MechanicalKeyDrawable.Kind.LETTER, true, caps)
+        functional = MechanicalKeyDrawable(resources, MechanicalKeyDrawable.Kind.FUNCTIONAL, true, caps)
+        setBackgroundColor(caps.background)
         invalidate()
     }
 
@@ -67,7 +69,7 @@ class MechanicalPreviewView(context: Context) : View(context) {
                 cap.setBounds(left.toInt(), top.toInt(), (left + keyWidth).toInt(), (top + rowHeight).toInt())
                 cap.light = lighting.lightAt(left + keyWidth / 2, top + rowHeight / 2, width.toFloat(), height.toFloat(), now, pressed)
                 cap.draw(canvas)
-                text.color = MechanicalKeyDrawable.legendColor(cap.light)
+                text.color = if (lighting.rgbLettering) caps.legendColor(cap.light) else caps.legend
                 val travel = if (pressed) cap.pressTravel else 0f
                 canvas.drawText(label.toString(), left + keyWidth / 2, top + rowHeight * 0.52f + travel, text)
             }

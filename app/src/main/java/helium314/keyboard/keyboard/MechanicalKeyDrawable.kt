@@ -29,6 +29,7 @@ class MechanicalKeyDrawable(
     res: Resources,
     private val kind: Kind,
     pressAnimation: Boolean,
+    private val caps: MechanicalKeycaps = MechanicalKeycaps.DARK,
 ) : Drawable() {
     enum class Kind { LETTER, FUNCTIONAL }
 
@@ -95,7 +96,7 @@ class MechanicalKeyDrawable(
         canvas.drawRect(left, capBottom - density, right, capBottom + 2f * density, paint)
 
         // cap body, its lower wall catches some of the light
-        paint.color = if (kind == Kind.LETTER) BODY else BODY_FUNCTIONAL
+        paint.color = if (kind == Kind.LETTER) caps.body else caps.bodyFunctional
         canvas.drawPath(body, paint)
         paint.color = withAlpha(light, 0.16f * strength)
         canvas.drawRect(left, capBottom - skirtDepth, right, capBottom, paint)
@@ -106,22 +107,22 @@ class MechanicalKeyDrawable(
         val travel = if (isDown) pressTravel else 0f
         val faceTop = b.top + side + bevel * 0.6f
         if (down) {
-            paint.color = SHADOW
+            paint.color = caps.shadow
             canvas.drawRect(b.left + side + chamfer, b.top + side, b.right - side - chamfer, faceTop + travel, paint)
         }
         canvas.save()
         canvas.translate(0f, travel)
         if (down) canvas.scale(PRESSED_SCALE, PRESSED_SCALE, faceCenterX, faceCenterY)
-        val top = if (kind == Kind.LETTER) FACE else FACE_FUNCTIONAL
+        val top = if (kind == Kind.LETTER) caps.face else caps.faceFunctional
         val lit = isDown && strength > 0f
         paint.color = if (lit) ColorUtils.blendARGB(top, light or OPAQUE, 0.12f * strength) else top
         canvas.drawPath(face, paint)
         // sculpted dish: slightly darker middle, lit along its lower rim like a real concave keycap
-        paint.color = ColorUtils.blendARGB(paint.color, OPAQUE, DISH_SHADE)
+        paint.color = ColorUtils.blendARGB(paint.color, OPAQUE, caps.dishShade)
         canvas.drawPath(dish, paint)
         if (!down) {
             // light on the upper bevel edge
-            paint.color = HIGHLIGHT
+            paint.color = caps.highlight
             canvas.drawRect(b.left + side + bevel + chamfer, faceTop, b.right - side - bevel - chamfer, faceTop + density, paint)
         }
         canvas.restore()
@@ -136,22 +137,6 @@ class MechanicalKeyDrawable(
         ColorUtils.setAlphaComponent(color, (alpha.coerceIn(0f, 1f) * 255).toInt())
 
     companion object {
-        /** colour of the lettering on a cap lit with [light]: white, tinted by the light shining through it */
-        @JvmStatic
-        @ColorInt
-        fun legendColor(@ColorInt light: Int): Int =
-            ColorUtils.blendARGB(LEGEND, light or OPAQUE, LEGEND_TINT * Color.alpha(light) / 255f)
-
-        private const val LEGEND = 0xFFF2F3F5.toInt()
-        private const val LEGEND_TINT = 0.6f
-        /** matte black caps, letters slightly lighter than shift, delete, enter and the other modifiers */
-        private const val FACE = 0xFF26272B.toInt()
-        private const val BODY = 0xFF16171A.toInt()
-        private const val FACE_FUNCTIONAL = 0xFF1C1D21.toInt()
-        private const val BODY_FUNCTIONAL = 0xFF111215.toInt()
-        private const val HIGHLIGHT = 0x2EFFFFFF
-        private const val SHADOW = 0x66000000
-        private const val DISH_SHADE = 0.14f
         private const val PRESSED_SCALE = 0.965f
         private const val OPAQUE = 0xFF000000.toInt()
         private val HALO_ALPHA = floatArrayOf(0.6f, 0.32f, 0.14f)

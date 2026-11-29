@@ -737,6 +737,11 @@ New dictionary:
     <string name="style_name_Mechanical" tools:keep="@string/style_name_Mechanical">Mechanical Gaming</string>
     <!-- Mechanical style: live preview of the keyboard lighting in the settings -->
     <string name="mechanical_preview">Lighting preview</string>
+    <!-- Mechanical style: dark or light keycaps -->
+    <string name="mechanical_keycaps">Keycaps</string>
+    <string name="mechanical_keycaps_dark">Dark</string>
+    <string name="mechanical_keycaps_light">Light</string>
+    <string name="mechanical_keycaps_system">Follow system (light or dark mode)</string>
     <!-- Mechanical style: RGB lighting effect -->
     <string name="mechanical_lighting">RGB lighting mode</string>
     <string name="mechanical_lighting_static" tools:keep="@string/mechanical_lighting_static">Static</string>
@@ -759,6 +764,8 @@ New dictionary:
     <string name="mechanical_color">Lighting colour</string>
     <!-- Mechanical style: speed of the animated lighting -->
     <string name="mechanical_speed">Animation speed</string>
+    <!-- Mechanical style: letters lit in the colour of the light under them instead of white -->
+    <string name="mechanical_rgb_lettering">RGB lettering</string>
     <!-- Mechanical style: pressed keycaps move down -->
     <string name="mechanical_keypress_animation">Keypress animation</string>
     <!-- Mechanical style: strength of the RGB lighting -->
@@ -766,8 +773,8 @@ New dictionary:
     <!-- Mechanical style: pressed keys light up brighter -->
     <string name="mechanical_keypress_light">Light up pressed keys</string>
     <!-- Mechanical style: switch click sound instead of the system key sound -->
-    <string name="mechanical_sound">Mechanical switch sound</string>
-    <string name="mechanical_sound_summary">Used when Sound on keypress is on</string>
+    <string name="mechanical_sound">Mechanical keycap sound</string>
+    <string name="mechanical_sound_summary">Click and thock of a real mechanical keyboard, used instead of the normal key sound</string>
     <!-- Option for choosing colors -->
     <string name="theme_colors">Colors</string>
     <!-- Option for choosing colors for night mode -->

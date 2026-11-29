@@ -3,6 +3,7 @@
 package helium314.keyboard.keyboard
 
 import android.content.Context
+import android.graphics.Color
 import android.os.PowerManager
 import android.provider.Settings as AndroidSettings
 import androidx.annotation.ColorInt
@@ -36,6 +37,8 @@ class MechanicalLighting(
     private val speed: Float,
     private val keypressLight: Boolean,
     private val animate: Boolean,
+    /** letters lit in the colour of the light under them (on by default), white otherwise */
+    val rgbLettering: Boolean = true,
     /** display density, for the distances of the reactive and ripple effects */
     density: Float = 1f,
 ) {
@@ -60,11 +63,15 @@ class MechanicalLighting(
     /** presses closer than this to a key centre belong to that key */
     private val sameKey = 4f * density
     private val rippleRange = 420f * density
-    private val rippleWidth = 56f * density
+    private val rippleWidth = 72f * density
 
-    /** colour used for the accent (enter icon, gesture trail, suggestion line) */
+    /** colour of the enter key icon: the light's colour, white when the light is off */
     @ColorInt
-    fun accent(): Int = if (mode == Mode.STATIC) staticColor else palette.colorAt(1f)
+    fun accent(): Int = when (mode) {
+        Mode.STATIC -> staticColor
+        Mode.OFF -> Color.WHITE
+        else -> palette.colorAt(1f)
+    }
 
     /** remembers a key press at ([x], [y]) for the reactive and ripple modes */
     fun onKeyPressed(x: Float, y: Float, now: Long) {
@@ -116,7 +123,8 @@ class MechanicalLighting(
             strength = max(strength, if (ripple) {
                 // a ring moving outwards from the pressed key
                 val radius = rippleRange * (1f - fade)
-                fade * max(0f, 1f - abs(distance - radius) / rippleWidth)
+                // stays clearly visible while spreading, fading out only towards the end
+                (0.4f + 0.6f * fade) * max(0f, 1f - abs(distance - radius) / rippleWidth)
             } else if (distance < sameKey) fade else 0f)
         }
         return strength
@@ -147,6 +155,7 @@ class MechanicalLighting(
                 prefs.getFloat(Settings.PREF_MECHANICAL_SPEED, Defaults.PREF_MECHANICAL_SPEED),
                 prefs.getBoolean(Settings.PREF_MECHANICAL_KEYPRESS_LIGHT, Defaults.PREF_MECHANICAL_KEYPRESS_LIGHT),
                 animationsAllowed(context),
+                prefs.getBoolean(Settings.PREF_MECHANICAL_RGB_LETTERING, Defaults.PREF_MECHANICAL_RGB_LETTERING),
                 context.resources.displayMetrics.density,
             )
         }

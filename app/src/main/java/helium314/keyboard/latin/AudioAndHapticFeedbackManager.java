@@ -7,9 +7,7 @@
 package helium314.keyboard.latin;
 
 import android.content.Context;
-import android.media.AudioAttributes;
 import android.media.AudioManager;
-import android.media.SoundPool;
 import android.os.Vibrator;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
@@ -32,10 +30,9 @@ public final class AudioAndHapticFeedbackManager {
     private SettingsValues mSettingsValues;
     private boolean mSoundOn;
     private boolean mDoNotDisturb;
-    /** RCBBoard: switch click of the Mechanical style, loaded only when that sound is turned on */
+    /** RCBBoard: switch sounds of the Mechanical style, loaded only while that sound is turned on */
     private Context mContext;
-    private SoundPool mMechanicalSoundPool;
-    private int mMechanicalClickId;
+    private MechanicalSound mMechanicalSound;
 
     private static final AudioAndHapticFeedbackManager sInstance =
             new AudioAndHapticFeedbackManager();
@@ -87,13 +84,16 @@ public final class AudioAndHapticFeedbackManager {
 
     public void performAudioFeedback(final int code, final HapticEvent hapticEvent) {
         // if mAudioManager is null, we can't play a sound anyway, so return
-        if (mAudioManager == null) {
+        if (mAudioManager == null || hapticEvent != HapticEvent.KEY_PRESS) {
+            return;
+        }
+        if (mMechanicalSound != null) {
+            // same volume setting as the system key sound, which uses -1 for "system default"
+            final float volume = mSettingsValues.mKeypressSoundVolume < 0 ? 0.6f : mSettingsValues.mKeypressSoundVolume;
+            mMechanicalSound.play(code, volume);
             return;
         }
         if (!mSoundOn) {
-            return;
-        }
-        if (hapticEvent != HapticEvent.KEY_PRESS) {
             return;
         }
         final int sound = switch (code) {
@@ -102,32 +102,18 @@ public final class AudioAndHapticFeedbackManager {
             case Constants.CODE_SPACE -> AudioManager.FX_KEYPRESS_SPACEBAR;
             default -> AudioManager.FX_KEYPRESS_STANDARD;
         };
-        if (mMechanicalSoundPool != null && mMechanicalClickId != 0) {
-            // same volume setting as the system key sound, which uses -1 for "system default"
-            final float volume = mSettingsValues.mKeypressSoundVolume < 0 ? 0.5f : mSettingsValues.mKeypressSoundVolume;
-            // deeper for space, enter and delete, like the larger switches under those keys
-            final float rate = sound == AudioManager.FX_KEYPRESS_STANDARD ? 1f : 0.85f;
-            mMechanicalSoundPool.play(mMechanicalClickId, volume, volume, 1, 0, rate);
-            return;
-        }
         mAudioManager.playSoundEffect(sound, mSettingsValues.mKeypressSoundVolume);
     }
 
+    /** the Mechanical style's own sound switch, silent in silent / vibrate mode and Do Not Disturb */
     private void updateMechanicalSound() {
-        final boolean wanted = mSoundOn && mSettingsValues.mMechanicalSound && mContext != null;
-        if (wanted && mMechanicalSoundPool == null) {
-            mMechanicalSoundPool = new SoundPool.Builder()
-                    .setMaxStreams(3)
-                    .setAudioAttributes(new AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                            .build())
-                    .build();
-            mMechanicalClickId = mMechanicalSoundPool.load(mContext, R.raw.mechanical_click, 1);
-        } else if (!wanted && mMechanicalSoundPool != null) {
-            mMechanicalSoundPool.release();
-            mMechanicalSoundPool = null;
-            mMechanicalClickId = 0;
+        final boolean wanted = mSettingsValues != null && mSettingsValues.mMechanicalSound && mContext != null
+                && mAudioManager != null && !mDoNotDisturb && mAudioManager.getRingerMode() == AudioManager.RINGER_MODE_NORMAL;
+        if (wanted && mMechanicalSound == null) {
+            mMechanicalSound = new MechanicalSound(mContext);
+        } else if (!wanted && mMechanicalSound != null) {
+            mMechanicalSound.release();
+            mMechanicalSound = null;
         }
     }
 
@@ -160,6 +146,6 @@ public final class AudioAndHapticFeedbackManager {
     public void onRingerModeChanged(boolean doNotDisturb) {
         mDoNotDisturb = doNotDisturb;
         mSoundOn = reevaluateIfSoundIsOn();
-        if (mSettingsValues != null) updateMechanicalSound();
+        updateMechanicalSound();
     }
 }

@@ -5,6 +5,7 @@ package helium314.keyboard
 import android.graphics.Color
 import androidx.core.content.edit
 import helium314.keyboard.keyboard.KeyboardTheme
+import helium314.keyboard.keyboard.MechanicalKeycaps
 import helium314.keyboard.keyboard.MechanicalLighting
 import helium314.keyboard.keyboard.MechanicalLighting.Mode
 import helium314.keyboard.keyboard.MechanicalRgb
@@ -102,6 +103,17 @@ class MechanicalLightingTest {
         assertEquals(0, lighting(Mode.OFF).lightAt(500f, 200f, width, height, 0, true))
         assertEquals(255, Color.alpha(lighting(Mode.REACTIVE).lightAt(500f, 200f, width, height, 0, true)))
         assertEquals(0, Color.alpha(lighting(Mode.REACTIVE, keypressLight = false).lightAt(500f, 200f, width, height, 0, true)))
+    }
+
+    @Test fun keycapsDefaultToDarkAndLightIsSelectable() {
+        val context = RuntimeEnvironment.getApplication()
+        assertEquals(MechanicalKeycaps.DARK, MechanicalKeycaps.current(context))
+        context.prefs().edit { putString(Settings.PREF_MECHANICAL_KEYCAPS, MechanicalKeycaps.PREF_LIGHT) }
+        assertEquals(MechanicalKeycaps.LIGHT, MechanicalKeycaps.current(context))
+        // lettering: RGB tinted by default, plain legend colour without light
+        assertTrue(Defaults.PREF_MECHANICAL_RGB_LETTERING)
+        assertEquals(MechanicalKeycaps.DARK.legend, MechanicalKeycaps.DARK.legendColor(0))
+        assertNotEquals(MechanicalKeycaps.DARK.legend, MechanicalKeycaps.DARK.legendColor(Color.RED))
     }
 
     @Test fun toolbarKeysToggleLightAndCycleModes() {

@@ -27,6 +27,7 @@ import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.FretPredictions
 import helium314.keyboard.latin.define.RcbFeatures
 import helium314.keyboard.keyboard.KeyboardTheme
+import helium314.keyboard.keyboard.MechanicalKeycaps
 import helium314.keyboard.keyboard.MechanicalLighting
 import helium314.keyboard.keyboard.MechanicalRgb
 import helium314.keyboard.settings.dialogs.ColorPickerDialog
@@ -80,6 +81,7 @@ fun AppearanceScreen(
         Settings.PREF_THEME_STYLE,
         if (rcbClassic && !mechanical && RcbFeatures.FRET_PREDICTIONS_ENABLED) Settings.PREF_FRET_PREDICTIONS else null,
         if (mechanical) SettingsWithoutKey.MECHANICAL_PREVIEW else null,
+        if (mechanical) Settings.PREF_MECHANICAL_KEYCAPS else null,
         if (mechanical) Settings.PREF_MECHANICAL_LIGHTING else null,
         if (mechanical && lighting != MechanicalLighting.Mode.STATIC && lighting != MechanicalLighting.Mode.OFF)
             Settings.PREF_MECHANICAL_RGB else null,
@@ -87,6 +89,7 @@ fun AppearanceScreen(
         if (mechanical && lighting != MechanicalLighting.Mode.OFF) Settings.PREF_MECHANICAL_BRIGHTNESS else null,
         if (mechanical && lighting in MechanicalLighting.ANIMATED_MODES) Settings.PREF_MECHANICAL_SPEED else null,
         if (mechanical && lighting != MechanicalLighting.Mode.OFF) Settings.PREF_MECHANICAL_KEYPRESS_LIGHT else null,
+        if (mechanical && lighting != MechanicalLighting.Mode.OFF) Settings.PREF_MECHANICAL_RGB_LETTERING else null,
         if (mechanical) Settings.PREF_MECHANICAL_KEYPRESS_ANIMATION else null,
         if (mechanical) Settings.PREF_MECHANICAL_SOUND else null,
         Settings.PREF_ICON_STYLE,
@@ -179,6 +182,15 @@ fun createAppearanceSettings(context: Context) = listOf(
     Setting(context, SettingsWithoutKey.MECHANICAL_PREVIEW, R.string.mechanical_preview) {
         MechanicalPreview()
     },
+    Setting(context, Settings.PREF_MECHANICAL_KEYCAPS, R.string.mechanical_keycaps) { setting ->
+        val ctx = LocalContext.current
+        val items = listOf(
+            ctx.getString(R.string.mechanical_keycaps_dark) to MechanicalKeycaps.PREF_DARK,
+            ctx.getString(R.string.mechanical_keycaps_light) to MechanicalKeycaps.PREF_LIGHT,
+            ctx.getString(R.string.mechanical_keycaps_system) to MechanicalKeycaps.PREF_SYSTEM,
+        )
+        ListPreference(setting, items, Defaults.PREF_MECHANICAL_KEYCAPS) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
     Setting(context, Settings.PREF_MECHANICAL_LIGHTING, R.string.mechanical_lighting) { setting ->
         val ctx = LocalContext.current
         val items = MechanicalLighting.Mode.entries.map {
@@ -227,6 +239,9 @@ fun createAppearanceSettings(context: Context) = listOf(
             range = 0.25f..2.5f,
             description = { "${(100 * it).toInt()}%" }
         ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_MECHANICAL_RGB_LETTERING, R.string.mechanical_rgb_lettering) {
+        SwitchPreference(it, Defaults.PREF_MECHANICAL_RGB_LETTERING) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
     Setting(context, Settings.PREF_MECHANICAL_KEYPRESS_ANIMATION, R.string.mechanical_keypress_animation) {
         SwitchPreference(it, Defaults.PREF_MECHANICAL_KEYPRESS_ANIMATION) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }

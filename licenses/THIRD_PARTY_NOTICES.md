@@ -212,8 +212,8 @@ logos, names or other assets.
 The Mechanical Gaming style (keycaps, RGB lighting effects and colour presets) is RCBBoard's own original design,
 © 2026 Rananjaya Bandara (Ranger Apps), licensed with the app under GPL-3.0. It is drawn entirely by RCBBoard's
 code, uses the device's system font and contains no third-party images, fonts, logos, names or other assets. The
-switch click sound (`res/raw/mechanical_click.wav`) is synthesised by `tools/mechanical-sound/make_click.py` and
-contains no recorded or third-party audio.
+keycap sounds (`res/raw/mechanical_*.wav`) are synthesised by `tools/mechanical-sound/make_click.py` and contain no
+recorded or third-party audio.
 
 ## Sinhala (Wijesekara) keyboard layout
 

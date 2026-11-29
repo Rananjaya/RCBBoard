@@ -114,7 +114,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             KeyCode.TOGGLE_AUTOCORRECT -> return settings.toggleAutoCorrect()
             KeyCode.TOGGLE_RGB_LIGHT, KeyCode.NEXT_RGB_PATTERN -> {
                 if (primaryCode == KeyCode.TOGGLE_RGB_LIGHT) settings.toggleMechanicalLight() else settings.nextMechanicalLighting()
-                KeyboardSwitcher.getInstance().setThemeNeedsReload() // lighting is read when the keyboard view is created
+                KeyboardSwitcher.getInstance().mainKeyboardView?.reloadMechanicalLighting() // in place, typing goes on
                 return
             }
             KeyCode.TOGGLE_INCOGNITO_MODE -> {

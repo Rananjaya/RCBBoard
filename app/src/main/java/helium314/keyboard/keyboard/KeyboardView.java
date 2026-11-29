@@ -72,10 +72,12 @@ public class KeyboardView extends View {
     private final Colors mColors;
     /** RCBBoard: RCB Classic shows capital letters on the letter keys at all times, like BlackBerry 10 */
     private final boolean mUppercaseLetterLabels;
+    private final java.util.HashMap<String, String> mUppercaseLabelCache = new java.util.HashMap<>();
     /** RCBBoard: main keyboard in RCB Classic style, keys are sized in BlackBerry Z30 proportions, see FretKeyDrawable */
     private final boolean mFretGeometry;
     /** RCBBoard: Mechanical style, keys are drawn by MechanicalKeyDrawable and lit by this */
-    @Nullable private final MechanicalLighting mMechanicalLighting;
+    @Nullable private MechanicalLighting mMechanicalLighting;
+    @NonNull private final MechanicalKeycaps mMechanicalKeycaps;
     private boolean mLightingFrameScheduled;
     private final Runnable mLightingFrame = () -> {
         mLightingFrameScheduled = false;
@@ -139,10 +141,11 @@ public class KeyboardView extends View {
         mMechanicalLighting = KeyboardTheme.STYLE_MECHANICAL.equals(mColors.getThemeStyle()) && this instanceof MainKeyboardView
                 ? MechanicalLighting.create(context) : null;
         final boolean pressAnimation = Settings.getValues().mMechanicalKeypressAnimation;
+        mMechanicalKeycaps = MechanicalKeycaps.current(context);
         if (mFretGeometry) // light tiles for letters, space, comma and period, dark for the other functional keys
             mKeyBackground = new FretKeyDrawable(false);
         else if (mMechanicalLighting != null)
-            mKeyBackground = new MechanicalKeyDrawable(getResources(), MechanicalKeyDrawable.Kind.LETTER, pressAnimation);
+            mKeyBackground = new MechanicalKeyDrawable(getResources(), MechanicalKeyDrawable.Kind.LETTER, pressAnimation, mMechanicalKeycaps);
         else if (this instanceof MoreSuggestionsView)
             mKeyBackground = mColors.selectAndColorDrawable(keyboardViewAttr, ColorType.MORE_SUGGESTIONS_WORD_BACKGROUND);
         else if (this instanceof PopupKeysKeyboardView)
@@ -154,8 +157,8 @@ public class KeyboardView extends View {
             mFunctionalKeyBackground = new FretKeyDrawable(true);
             mSpacebarBackground = new FretKeyDrawable(false);
         } else if (mMechanicalLighting != null) {
-            mFunctionalKeyBackground = new MechanicalKeyDrawable(getResources(), MechanicalKeyDrawable.Kind.FUNCTIONAL, pressAnimation);
-            mSpacebarBackground = new MechanicalKeyDrawable(getResources(), MechanicalKeyDrawable.Kind.LETTER, pressAnimation);
+            mFunctionalKeyBackground = new MechanicalKeyDrawable(getResources(), MechanicalKeyDrawable.Kind.FUNCTIONAL, pressAnimation, mMechanicalKeycaps);
+            mSpacebarBackground = new MechanicalKeyDrawable(getResources(), MechanicalKeyDrawable.Kind.LETTER, pressAnimation, mMechanicalKeycaps);
         } else {
             mFunctionalKeyBackground = mColors.selectAndColorDrawable(keyboardViewAttr, ColorType.FUNCTIONAL_KEY_BACKGROUND);
             mSpacebarBackground = mColors.selectAndColorDrawable(keyboardViewAttr, ColorType.SPACE_BAR_BACKGROUND);
@@ -163,7 +166,7 @@ public class KeyboardView extends View {
         if (mFretGeometry)
             mActionKeyBackground = new FretKeyDrawable(true);
         else if (mMechanicalLighting != null)
-            mActionKeyBackground = new MechanicalKeyDrawable(getResources(), MechanicalKeyDrawable.Kind.FUNCTIONAL, pressAnimation);
+            mActionKeyBackground = new MechanicalKeyDrawable(getResources(), MechanicalKeyDrawable.Kind.FUNCTIONAL, pressAnimation, mMechanicalKeycaps);
         else if (this instanceof PopupKeysKeyboardView)
             mActionKeyBackground = mColors.selectAndColorDrawable(keyboardViewAttr, ColorType.ACTION_KEY_POPUP_KEYS_BACKGROUND);
         else
@@ -233,6 +236,7 @@ public class KeyboardView extends View {
         }
 
         mKeyboard = keyboard;
+        mUppercaseLabelCache.clear(); // the locale may have changed
         mKeyScaleForText = (float) Math.sqrt(1 / Settings.getValues().mKeyboardHeightScale);
         int scale = Math.min(2 * keyboard.mMostCommonKeyWidth, keyboard.mMostCommonKeyHeight - keyboard.mVerticalGap);
         int scaledKeySize = (int) (scale * mKeyScaleForText);
@@ -347,7 +351,13 @@ public class KeyboardView extends View {
     }
 
     private static final Typeface MECHANICAL_TYPEFACE = Typeface.create("sans-serif-condensed", Typeface.BOLD);
-    private static final float MECHANICAL_LETTER_SPACING = 0.04f;
+    protected static final float MECHANICAL_LETTER_SPACING = 0.04f;
+
+    /** RCBBoard Mechanical: typeface for all labels (letters, numbers, symbols, space bar), null to keep the normal one */
+    @Nullable
+    protected Typeface mechanicalTypeface() {
+        return mMechanicalLighting != null && KeyboardTypeface.customTypeface() == null ? MECHANICAL_TYPEFACE : null;
+    }
 
     /** time of the frame being drawn, the same for all keys of a frame */
     private long mLightingTime;
@@ -434,7 +444,7 @@ public class KeyboardView extends View {
                 final int light = mMechanicalLighting.lightAt(key.getX() + key.getWidth() / 2f, key.getY() + key.getHeight() / 2f,
                         mKeyboard.mOccupiedWidth, mKeyboard.mOccupiedHeight, mLightingTime, cap.isDown());
                 cap.setLight(light);
-                mMechanicalLegendColor = MechanicalKeyDrawable.legendColor(light);
+                mMechanicalLegendColor = mMechanicalLighting.getRgbLettering() ? mMechanicalKeycaps.legendColor(light) : 0;
                 pressOffset = cap.isDown() ? cap.getPressTravel() : 0f;
             }
             onDrawKeyBackground(key, canvas, background);
@@ -491,9 +501,9 @@ public class KeyboardView extends View {
         final String label = getDisplayLabel(key, keyboard);
         if (label != null) {
             // RCBBoard Mechanical: bold condensed gaming lettering, unless the user chose their own font
-            final boolean gamingLabel = mMechanicalLighting != null && KeyboardTypeface.customTypeface() == null;
-            paint.setTypeface(KeyboardTypeface.resolve(label, gamingLabel ? MECHANICAL_TYPEFACE : key.selectTypeface(params)));
-            paint.setLetterSpacing(gamingLabel ? MECHANICAL_LETTER_SPACING : 0f);
+            final Typeface gaming = mechanicalTypeface();
+            paint.setTypeface(KeyboardTypeface.resolve(label, gaming != null ? gaming : key.selectTypeface(params)));
+            paint.setLetterSpacing(gaming != null ? MECHANICAL_LETTER_SPACING : 0f);
             paint.setTextSize(key.selectTextSize(params) * mFontSizeMultiplier);
             final float labelCharHeight = TypefaceUtils.getReferenceCharHeight(paint);
             final float labelCharWidth = TypefaceUtils.getReferenceCharWidth(paint);
@@ -655,7 +665,9 @@ public class KeyboardView extends View {
                 : (keyHeight - iconHeight) / 2; // Align vertically center.
             int iconX = (keyWidth - iconWidth) / 2; // Align horizontally center.
             setKeyIconColor(key, icon, keyboard);
-            if (mMechanicalLegendColor != 0 && !key.hasActionKeyBackground())
+            if (mMechanicalLighting != null && key.hasActionKeyBackground())
+                icon.setColorFilter(mMechanicalLighting.accent(), PorterDuff.Mode.SRC_IN); // enter icon lit like the reference
+            else if (mMechanicalLegendColor != 0)
                 icon.setColorFilter(mMechanicalLegendColor, PorterDuff.Mode.SRC_IN);
             drawIcon(canvas, icon, iconX, iconY, iconWidth, iconHeight);
         }
@@ -720,9 +732,14 @@ public class KeyboardView extends View {
                 || key.getBackgroundType() != Key.BACKGROUND_TYPE_NORMAL
                 || label.codePointCount(0, label.length()) != 1 || !Character.isLowerCase(label.codePointAt(0)))
             return label;
+        // cached: labels are drawn on every animation frame in the Mechanical style
+        final String cached = mUppercaseLabelCache.get(label);
+        if (cached != null) return cached;
         final String upper = label.toUpperCase(keyboard.mId.getLocale());
         // keep labels like "ß" whose capital form is more than one character
-        return upper.codePointCount(0, upper.length()) == 1 ? upper : label;
+        final String display = upper.codePointCount(0, upper.length()) == 1 ? upper : label;
+        mUppercaseLabelCache.put(label, display);
+        return display;
     }
 
     // Draw popup hint "..." at the center or bottom right corner of the key, depending on style.
@@ -814,6 +831,15 @@ public class KeyboardView extends View {
     protected void onWindowVisibilityChanged(final int visibility) {
         super.onWindowVisibilityChanged(visibility);
         if (visibility != VISIBLE) stopLightingFrames();
+        else reloadMechanicalLighting(); // picks up battery saver or "remove animations" changed while hidden
+    }
+
+    /** RCBBoard Mechanical: applies changed lighting settings right away, without recreating the keyboard */
+    public void reloadMechanicalLighting() {
+        if (mMechanicalLighting == null) return;
+        stopLightingFrames();
+        mMechanicalLighting = MechanicalLighting.create(getContext());
+        invalidateAllKeys();
     }
 
     private void stopLightingFrames() {
