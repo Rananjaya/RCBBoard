@@ -365,6 +365,8 @@ public class KeyboardView extends View {
     private long mLightingTime;
     /** Mechanical: colour of the key's lettering, lit by the light under it like a backlit keycap (0 = not lit) */
     private int mMechanicalLegendColor;
+    /** Mechanical: vertical centre of the keycap's top surface in the key being drawn (0 = not used) */
+    private float mMechanicalContentCenterY;
 
     private void onDrawKeyboard(@NonNull final Canvas canvas) {
         if (mMechanicalLighting != null) {
@@ -447,14 +449,19 @@ public class KeyboardView extends View {
                         mKeyboard.mOccupiedWidth, mKeyboard.mOccupiedHeight, mLightingTime, cap.isDown());
                 cap.setLight(light);
                 mMechanicalLegendColor = mMechanicalLighting.getRgbLettering() ? mMechanicalKeycaps.legendColor(light) : 0;
-                pressOffset = cap.isDown() ? cap.getPressTravel() : 0f;
             }
             onDrawKeyBackground(key, canvas, background);
+            if (background instanceof MechanicalKeyDrawable cap && mMechanicalLighting != null) {
+                // read after drawing: both depend on the key size, which drawing sets
+                mMechanicalContentCenterY = cap.getFaceCenterY();
+                pressOffset = cap.isDown() ? cap.getPressTravel() : 0f;
+            }
         }
         canvas.translate(0, pressOffset);
         onDrawKeyTopVisuals(key, canvas, paint, params);
         canvas.translate(0, -pressOffset);
         mMechanicalLegendColor = 0;
+        mMechanicalContentCenterY = 0f;
 
         canvas.translate(-keyDrawX, -keyDrawY);
     }
@@ -492,7 +499,9 @@ public class KeyboardView extends View {
         final int keyHeight = key.getHeight();
         final float centerX = keyWidth * 0.5f;
         // RCB Classic: letters and icons sit 3/117 of the row above the centre of the tile below the fret
-        final float centerY = keyHeight * (mFretGeometry ? FretKeyDrawable.CONTENT_CENTER : 0.5f);
+        // Mechanical: centred on the keycap's top surface (above the lit lower wall), so letters like g and y fit
+        final float centerY = mMechanicalContentCenterY > 0f ? mMechanicalContentCenterY
+                : keyHeight * (mFretGeometry ? FretKeyDrawable.CONTENT_CENTER : 0.5f);
 
         // Draw key label.
         final Keyboard keyboard = getKeyboard();
@@ -665,7 +674,7 @@ public class KeyboardView extends View {
             }
             int iconY = key.isAlignIconToBottom()
                 ? keyHeight - iconHeight
-                : fretIconRatio > 0f ? Math.round(centerY - iconHeight / 2f)
+                : fretIconRatio > 0f || mMechanicalContentCenterY > 0f ? Math.round(centerY - iconHeight / 2f)
                 : (keyHeight - iconHeight) / 2; // Align vertically center.
             int iconX = (keyWidth - iconWidth) / 2; // Align horizontally center.
             setKeyIconColor(key, icon, keyboard);

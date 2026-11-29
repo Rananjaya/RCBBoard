@@ -77,6 +77,8 @@ class MechanicalKeyDrawable(
     private val faceRect = RectF()
     private val rect = RectF()
     private var capBottom = 0f
+    /** vertical centre of the top surface (unpressed), where the key's letter or icon belongs */
+    val faceCenterY get() = faceRect.centerY()
     /** the light under this key, alpha is its strength; set per key just before drawing */
     @ColorInt var light = 0
     var isDown = false
