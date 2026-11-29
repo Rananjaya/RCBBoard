@@ -47,13 +47,13 @@ class MechanicalKeyDrawable(
      * the proportions of a keycap instead of looking like flat slabs; normal keys use exactly 1 dp
      */
     private var unit = density
-    private val side get() = 1f * unit
-    private val glowHeight get() = 7f * unit
+    private val side get() = 0.4f * unit
+    private val glowHeight get() = 4.5f * unit
     private val radius get() = 5f * unit
     /** visible width of the side walls */
-    private val bevel get() = 2.8f * unit
+    private val bevel get() = 2f * unit
     /** visible height of the lower wall */
-    private val skirtDepth get() = 6f * unit
+    private val skirtDepth get() = 4.5f * unit
     /** how far the top surface moves down when pressed, labels move by the same amount */
     val pressTravel get() = if (pressAnimation) 2.2f * unit else 0f
 
@@ -97,7 +97,7 @@ class MechanicalKeyDrawable(
         unit = density * (b.height() / (FULL_SIZE_KEY_HEIGHT_DP * density)).coerceIn(MIN_SCALE, 1f)
         capBottom = b.bottom - glowHeight
         bodyRect.set(b.left + side, b.top + side, b.right - side, capBottom)
-        faceRect.set(bodyRect.left + bevel, bodyRect.top + bevel * 0.5f, bodyRect.right - bevel, capBottom - skirtDepth)
+        faceRect.set(bodyRect.left + bevel, bodyRect.top + bevel * 0.4f, bodyRect.right - bevel, capBottom - skirtDepth)
     }
 
     override fun draw(canvas: Canvas) {
