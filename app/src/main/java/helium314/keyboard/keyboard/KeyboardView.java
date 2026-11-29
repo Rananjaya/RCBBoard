@@ -130,7 +130,8 @@ public class KeyboardView extends View {
         super(context, attrs, defStyle);
         mColors = Settings.getValues().mColors;
         final boolean rcbClassic = STYLE_RCB_CLASSIC.equals(mColors.getThemeStyle());
-        mUppercaseLetterLabels = rcbClassic || KeyboardTheme.STYLE_MECHANICAL.equals(mColors.getThemeStyle());
+        // only Fret always shows capitals; Mechanical shows lower case and capitals with shift, like other keyboards
+        mUppercaseLetterLabels = rcbClassic;
 
         final TypedArray keyboardViewAttr = context.obtainStyledAttributes(attrs,
                 R.styleable.KeyboardView, defStyle, R.style.KeyboardView);
