@@ -3,7 +3,15 @@ package helium314.keyboard.settings.screens
 
 import android.content.Context
 import android.os.Build
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import helium314.keyboard.settings.preferences.MechanicalPreview
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -19,6 +27,10 @@ import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.FretPredictions
 import helium314.keyboard.latin.define.RcbFeatures
 import helium314.keyboard.keyboard.KeyboardTheme
+import helium314.keyboard.keyboard.MechanicalKeycaps
+import helium314.keyboard.keyboard.MechanicalLighting
+import helium314.keyboard.keyboard.MechanicalRgb
+import helium314.keyboard.settings.dialogs.ColorPickerDialog
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.settings.Defaults
@@ -59,11 +71,27 @@ fun AppearanceScreen(
         Log.v("irrelevant", "stupid way to trigger recomposition on preference change")
     val dayNightMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && prefs.getBoolean(Settings.PREF_THEME_DAY_NIGHT, Defaults.PREF_THEME_DAY_NIGHT)
     // RCB Classic has fixed colors, borders and background, so the related settings would have no effect
-    val rcbClassic = prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE) == KeyboardTheme.STYLE_RCB_CLASSIC
+    val style = prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE)
+    // Mechanical also has fixed colours and draws its own keycaps (with gaps, so the key gap setting stays)
+    val mechanical = style == KeyboardTheme.STYLE_MECHANICAL
+    val lighting = MechanicalLighting.Mode.fromPref(prefs.getString(Settings.PREF_MECHANICAL_LIGHTING, Defaults.PREF_MECHANICAL_LIGHTING))
+    val rcbClassic = style == KeyboardTheme.STYLE_RCB_CLASSIC || mechanical
     val items = listOf(
         R.string.settings_screen_theme,
         Settings.PREF_THEME_STYLE,
-        if (rcbClassic && RcbFeatures.FRET_PREDICTIONS_ENABLED) Settings.PREF_FRET_PREDICTIONS else null,
+        if (rcbClassic && !mechanical && RcbFeatures.FRET_PREDICTIONS_ENABLED) Settings.PREF_FRET_PREDICTIONS else null,
+        if (mechanical) SettingsWithoutKey.MECHANICAL_PREVIEW else null,
+        if (mechanical) Settings.PREF_MECHANICAL_KEYCAPS else null,
+        if (mechanical) Settings.PREF_MECHANICAL_LIGHTING else null,
+        if (mechanical && lighting != MechanicalLighting.Mode.STATIC && lighting != MechanicalLighting.Mode.OFF)
+            Settings.PREF_MECHANICAL_RGB else null,
+        if (mechanical && lighting == MechanicalLighting.Mode.STATIC) Settings.PREF_MECHANICAL_COLOR else null,
+        if (mechanical && lighting != MechanicalLighting.Mode.OFF) Settings.PREF_MECHANICAL_BRIGHTNESS else null,
+        if (mechanical && lighting in MechanicalLighting.ANIMATED_MODES) Settings.PREF_MECHANICAL_SPEED else null,
+        if (mechanical && lighting != MechanicalLighting.Mode.OFF) Settings.PREF_MECHANICAL_KEYPRESS_LIGHT else null,
+        if (mechanical && lighting != MechanicalLighting.Mode.OFF) Settings.PREF_MECHANICAL_RGB_LETTERING else null,
+        if (mechanical) Settings.PREF_MECHANICAL_KEYPRESS_ANIMATION else null,
+        if (mechanical) Settings.PREF_MECHANICAL_SOUND else null,
         Settings.PREF_ICON_STYLE,
         Settings.PREF_ACCENT_SHIFTED_ICON,
         Settings.PREF_CUSTOM_ICON_NAMES,
@@ -83,7 +111,7 @@ fun AppearanceScreen(
             || prefs.getBoolean(Settings.PREF_ENABLE_SPLIT_KEYBOARD_FOLDED_LANDSCAPE, Defaults.PREF_ENABLE_SPLIT_KEYBOARD)
             )
             Settings.PREF_SPLIT_SPACER_SCALE_PREFIX else null,
-        if (prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS) && !rcbClassic)
+        if (mechanical || prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS) && !rcbClassic)
             Settings.PREF_KEY_GAP_SCALE_PREFIX else null,
         Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX,
         Settings.PREF_BOTTOM_ROW_SCALE_PREFIX,
@@ -113,6 +141,7 @@ private fun styleThumbnail(style: String) = when (style) {
     KeyboardTheme.STYLE_HOLO -> R.drawable.style_preview_holo
     KeyboardTheme.STYLE_ROUNDED -> R.drawable.style_preview_rounded
     KeyboardTheme.STYLE_RCB_CLASSIC -> R.drawable.style_preview_rcb_classic
+    KeyboardTheme.STYLE_MECHANICAL -> R.drawable.style_preview_mechanical
     else -> null
 }
 
@@ -149,6 +178,79 @@ fun createAppearanceSettings(context: Context) = listOf(
         ListPreference(setting, items, Defaults.PREF_FRET_PREDICTIONS) {
             KeyboardSwitcher.getInstance().setThemeNeedsReload()
         }
+    },
+    Setting(context, SettingsWithoutKey.MECHANICAL_PREVIEW, R.string.mechanical_preview) {
+        MechanicalPreview()
+    },
+    Setting(context, Settings.PREF_MECHANICAL_KEYCAPS, R.string.mechanical_keycaps) { setting ->
+        val ctx = LocalContext.current
+        val items = listOf(
+            ctx.getString(R.string.mechanical_keycaps_dark) to MechanicalKeycaps.PREF_DARK,
+            ctx.getString(R.string.mechanical_keycaps_light) to MechanicalKeycaps.PREF_LIGHT,
+            ctx.getString(R.string.mechanical_keycaps_system) to MechanicalKeycaps.PREF_SYSTEM,
+        )
+        ListPreference(setting, items, Defaults.PREF_MECHANICAL_KEYCAPS) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_MECHANICAL_LIGHTING, R.string.mechanical_lighting) { setting ->
+        val ctx = LocalContext.current
+        val items = MechanicalLighting.Mode.entries.map {
+            it.prefValue.getStringResourceOrName("mechanical_lighting_", ctx) to it.prefValue
+        }
+        ListPreference(setting, items, Defaults.PREF_MECHANICAL_LIGHTING) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_MECHANICAL_RGB, R.string.mechanical_rgb) { setting ->
+        val ctx = LocalContext.current
+        val items = MechanicalRgb.entries.map { it.prefValue.getStringResourceOrName("mechanical_rgb_", ctx) to it.prefValue }
+        ListPreference(setting, items, Defaults.PREF_MECHANICAL_RGB) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_MECHANICAL_COLOR, R.string.mechanical_color) { setting ->
+        val prefs = LocalContext.current.prefs()
+        var showDialog by rememberSaveable { mutableStateOf(false) }
+        val color = prefs.getInt(setting.key, Defaults.PREF_MECHANICAL_COLOR)
+        Preference(name = setting.title, onClick = { showDialog = true }) {
+            Spacer(Modifier.size(32.dp).background(Color(color), CircleShape))
+        }
+        if (showDialog)
+            ColorPickerDialog(
+                onDismissRequest = { showDialog = false },
+                initialColor = color,
+                title = setting.title,
+                showDefault = true,
+                onDefault = { prefs.edit { remove(setting.key) }; KeyboardSwitcher.getInstance().setThemeNeedsReload() },
+            ) {
+                prefs.edit { putInt(setting.key, it) }
+                KeyboardSwitcher.getInstance().setThemeNeedsReload()
+            }
+    },
+    Setting(context, Settings.PREF_MECHANICAL_BRIGHTNESS, R.string.mechanical_brightness) { setting ->
+        SliderPreference(
+            name = setting.title,
+            key = setting.key,
+            default = Defaults.PREF_MECHANICAL_BRIGHTNESS,
+            range = 0.2f..1f,
+            description = { "${(100 * it).toInt()}%" }
+        ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_MECHANICAL_SPEED, R.string.mechanical_speed) { setting ->
+        SliderPreference(
+            name = setting.title,
+            key = setting.key,
+            default = Defaults.PREF_MECHANICAL_SPEED,
+            range = 0.25f..2.5f,
+            description = { "${(100 * it).toInt()}%" }
+        ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_MECHANICAL_RGB_LETTERING, R.string.mechanical_rgb_lettering) {
+        SwitchPreference(it, Defaults.PREF_MECHANICAL_RGB_LETTERING) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_MECHANICAL_KEYPRESS_ANIMATION, R.string.mechanical_keypress_animation) {
+        SwitchPreference(it, Defaults.PREF_MECHANICAL_KEYPRESS_ANIMATION) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_MECHANICAL_KEYPRESS_LIGHT, R.string.mechanical_keypress_light) {
+        SwitchPreference(it, Defaults.PREF_MECHANICAL_KEYPRESS_LIGHT) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_MECHANICAL_SOUND, R.string.mechanical_sound, R.string.mechanical_sound_summary) {
+        SwitchPreference(it, Defaults.PREF_MECHANICAL_SOUND)
     },
     Setting(context, Settings.PREF_ICON_STYLE, R.string.icon_style) { setting ->
         val ctx = LocalContext.current

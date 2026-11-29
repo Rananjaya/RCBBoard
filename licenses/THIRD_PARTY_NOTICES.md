@@ -207,6 +207,23 @@ The Fret style is RCBBoard's own design, inspired by classic physical-keyboard p
 RCBBoard's code (frets, keys and hints), uses the device's system font and contains no third-party images, fonts,
 logos, names or other assets.
 
+## Mechanical Gaming keyboard style
+
+**Mechanical Gaming keyboard style by Rananjaya Bandara (Ranger Apps).** Copyright (C) 2026 Rananjaya Bandara
+(Ranger Apps).
+
+The Mechanical Gaming style (keycaps, RGB lighting effects, colour presets, keycap sounds, icons and preview) is
+original work, licensed under GPL-3.0-only with additional terms under GPL-3.0 section 7:
+
+1. The copyright line and the attribution above must be kept unchanged in every copy or modified version, and shown
+   in the legal notices of any app that contains this material.
+2. Modified versions must be clearly marked as changed and must not be presented as the original.
+3. No rights are granted to the names "RCBBoard", "Ranger Apps" or "Mechanical Gaming", except for this attribution.
+
+The full terms and the list of covered files are in `MECHANICAL_GAMING_TERMS.md` in the source code. The style is
+drawn entirely by code, uses the device's system font and contains no third-party images, fonts, logos, names or
+audio; the keycap sounds are synthesised by `tools/mechanical-sound/make_click.py`.
+
 ## Sinhala (Wijesekara) keyboard layout
 
 `assets/layouts/main/sinhala_wijesekara.json` was written for RCBBoard and is licensed with the app under GPL-3.0. It contains no code or data copied from other projects. Its key positions follow the Wijesekara keyboard standard (SLS 1134). They were checked against these references, which were only read, not copied:

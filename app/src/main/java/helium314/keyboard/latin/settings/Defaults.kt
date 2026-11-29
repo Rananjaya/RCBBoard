@@ -46,6 +46,16 @@ object Defaults {
     private const val DEFAULT_SIZE_SCALE = 1.0f // 100%
     const val PREF_THEME_STYLE = KeyboardTheme.STYLE_MATERIAL
     const val PREF_FRET_PREDICTIONS = "in_letter"
+    const val PREF_MECHANICAL_LIGHTING = "rainbow"
+    const val PREF_MECHANICAL_RGB = "rainbow"
+    const val PREF_MECHANICAL_COLOR = 0xFF22D3EE.toInt()
+    const val PREF_MECHANICAL_BRIGHTNESS = 0.7f
+    const val PREF_MECHANICAL_SPEED = 1f
+    const val PREF_MECHANICAL_KEYPRESS_ANIMATION = true
+    const val PREF_MECHANICAL_KEYPRESS_LIGHT = true
+    const val PREF_MECHANICAL_RGB_LETTERING = true
+    const val PREF_MECHANICAL_KEYCAPS = "dark"
+    const val PREF_MECHANICAL_SOUND = false
     fun PREF_ICON_STYLE(prefs: SharedPreferences) = prefs.getString(Settings.PREF_THEME_STYLE, PREF_THEME_STYLE)!!
     const val PREF_ACCENT_SHIFTED_ICON = false
     const val PREF_THEME_COLORS = KeyboardTheme.THEME_LIGHT

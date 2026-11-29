@@ -84,6 +84,7 @@ private val glideTypingCorrectionKeys = setOf(
 
 object SettingsWithoutKey {
     const val EDIT_PERSONAL_DICTIONARY = "edit_personal_dictionary"
+    const val MECHANICAL_PREVIEW = "mechanical_preview"
     const val APP = "app"
     const val VERSION = "version"
     const val DEVELOPER = "developer"

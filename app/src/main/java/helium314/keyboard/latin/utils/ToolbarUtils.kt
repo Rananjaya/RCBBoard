@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.utils
 
+import helium314.keyboard.keyboard.MechanicalLighting
 import android.content.Context
 import android.content.SharedPreferences
 import android.view.View
@@ -39,6 +40,7 @@ fun setToolbarButtonsActivatedStateOnPrefChange(buttonsGroup: ViewGroup, key: St
     // settings need to be updated when buttons change
     if (key != Settings.PREF_AUTO_CORRECTION
         && key != Settings.PREF_ALWAYS_INCOGNITO_MODE
+        && key != Settings.PREF_MECHANICAL_LIGHTING
         && key != GestureDataGatheringSettings.PREF_BACKGROUND_GATHERING_ENABLED
         && key != GestureDataGatheringSettings.PREF_BACKGROUND_DISABLED_BEFORE_TIME_MILLIS
         && key?.startsWith(Settings.PREF_ONE_HANDED_MODE_PREFIX) == false)
@@ -57,6 +59,8 @@ private fun setToolbarButtonActivatedState(button: ImageButton) {
         SPLIT -> Settings.getValues().mIsSplitKeyboardEnabled
         AUTOCORRECT -> Settings.getValues().mAutoCorrectionEnabledPerUserSettings
         BACKGROUND_GATHERING -> useBackgroundGathering
+        RGB_LIGHT -> button.context.prefs().getString(Settings.PREF_MECHANICAL_LIGHTING, Defaults.PREF_MECHANICAL_LIGHTING) !=
+            MechanicalLighting.Mode.OFF.prefValue
         else -> true
     }
 }
@@ -95,6 +99,8 @@ fun getCodeForToolbarKey(key: ToolbarKey) = Settings.getInstance().getCustomTool
     SPLIT -> KeyCode.SPLIT_LAYOUT
     FLOATING -> KeyCode.TOGGLE_FLOATING_WINDOW
     BACKGROUND_GATHERING -> KeyCode.BACKGROUND_GATHERING
+    RGB_LIGHT -> KeyCode.TOGGLE_RGB_LIGHT
+    RGB_PATTERN -> KeyCode.NEXT_RGB_PATTERN
 }
 
 fun getCodeForToolbarKeyLongClick(key: ToolbarKey) = Settings.getInstance().getCustomToolbarLongpressCode(key) ?: when (key) {
@@ -121,7 +127,16 @@ fun getCodeForToolbarKeyLongClick(key: ToolbarKey) = Settings.getInstance().getC
 enum class ToolbarKey {
     VOICE, CLIPBOARD, NUMPAD, DPAD, UNDO, REDO, SETTINGS, SELECT_ALL, SELECT_WORD, COPY, CUT, PASTE, ONE_HANDED, FLOATING, SPLIT,
     INCOGNITO, AUTOCORRECT, CLEAR_CLIPBOARD, CLOSE_HISTORY, EMOJI, LEFT, RIGHT, UP, DOWN, WORD_LEFT, WORD_RIGHT,
-    PAGE_UP, PAGE_DOWN, FULL_LEFT, FULL_RIGHT, PAGE_START, PAGE_END, BACKGROUND_GATHERING
+    PAGE_UP, PAGE_DOWN, FULL_LEFT, FULL_RIGHT, PAGE_START, PAGE_END, BACKGROUND_GATHERING,
+    /** RCBBoard: only shown, always at the start, while the Mechanical style is used, see [mechanicalToolbarKeys] */
+    RGB_LIGHT, RGB_PATTERN
+}
+
+/** RCBBoard: toolbar keys of the Mechanical style: in front of the user's keys with that style, hidden otherwise */
+fun mechanicalToolbarKeys(keys: List<ToolbarKey>): List<ToolbarKey> {
+    val own = listOf(RGB_LIGHT, RGB_PATTERN)
+    val others = keys.filterNot { it in own }
+    return if (Settings.getValues().mIsMechanicalStyle) own + others else others
 }
 
 enum class ToolbarMode {

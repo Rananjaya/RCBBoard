@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 Rananjaya Bandara (Ranger Apps)
+    SPDX-License-Identifier: GPL-3.0-only
+    Additional terms (GPL-3.0 section 7): the copyright line and author attribution must be kept unchanged,
+    see licenses/MECHANICAL_GAMING_TERMS.md. Mechanical Gaming keyboard style by Rananjaya Bandara (Ranger Apps).
+    RCBBoard Mechanical style toolbar key: RGB light on or off (a light bulb). Original drawing.
+    Colours are applied at runtime.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,2.5A6.5,6.5 0,0 0,8.2 14.3C8.9,14.8 9.3,15.6 9.3,16.4V17h5.4v-0.6c0,-0.8 0.4,-1.6 1.1,-2.1A6.5,6.5 0,0 0,12 2.5ZM14.6,12.9C13.6,13.6 13,14.6 12.8,15.5h-1.6C11,14.6 10.4,13.6 9.4,12.9A5,5 0,1 1,14.6 12.9Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M9.3,18.3h5.4v1.4h-5.4zM10.3,20.8h3.4v1.2h-3.4z" />
+</vector>

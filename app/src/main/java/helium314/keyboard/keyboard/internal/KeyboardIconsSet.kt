@@ -168,6 +168,8 @@ class KeyboardIconsSet private constructor() {
                     ToolbarKey.PAGE_END -> R.drawable.ic_page_end
                     ToolbarKey.SPLIT -> R.drawable.ic_ime_switcher
                     ToolbarKey.BACKGROUND_GATHERING -> R.drawable.ic_settings_gesture
+                    ToolbarKey.RGB_LIGHT -> R.drawable.ic_toolbar_rgb_light
+                    ToolbarKey.RGB_PATTERN -> R.drawable.ic_toolbar_rgb_pattern
                 })
             }
         } }
@@ -232,6 +234,8 @@ class KeyboardIconsSet private constructor() {
                     ToolbarKey.PAGE_END -> R.drawable.ic_page_end
                     ToolbarKey.SPLIT -> R.drawable.ic_ime_switcher
                     ToolbarKey.BACKGROUND_GATHERING -> R.drawable.ic_settings_gesture
+                    ToolbarKey.RGB_LIGHT -> R.drawable.ic_toolbar_rgb_light
+                    ToolbarKey.RGB_PATTERN -> R.drawable.ic_toolbar_rgb_pattern
                 })
             }
         } }
@@ -306,6 +310,8 @@ class KeyboardIconsSet private constructor() {
                     ToolbarKey.PAGE_END -> R.drawable.ic_page_end_rounded
                     ToolbarKey.SPLIT -> R.drawable.ic_ime_switcher
                     ToolbarKey.BACKGROUND_GATHERING -> R.drawable.ic_settings_gesture
+                    ToolbarKey.RGB_LIGHT -> R.drawable.ic_toolbar_rgb_light
+                    ToolbarKey.RGB_PATTERN -> R.drawable.ic_toolbar_rgb_pattern
                 })
             }
         } }
@@ -348,6 +354,8 @@ class KeyboardIconsSet private constructor() {
                     ToolbarKey.PAGE_START -> R.drawable.ic_toolbar_page_start
                     ToolbarKey.PAGE_END -> R.drawable.ic_toolbar_page_end
                     ToolbarKey.BACKGROUND_GATHERING -> R.drawable.ic_toolbar_background_gathering
+                    ToolbarKey.RGB_LIGHT -> R.drawable.ic_toolbar_rgb_light
+                    ToolbarKey.RGB_PATTERN -> R.drawable.ic_toolbar_rgb_pattern
                 }
             }
         }

@@ -367,6 +367,10 @@
     <string name="full_right" tools:keep="@string/full_right">Full right</string>
     <string name="page_start" tools:keep="@string/page_start">Page start</string>
     <string name="page_end" tools:keep="@string/page_end">Page end</string>
+    <!-- Toolbar key of the Mechanical style: RGB light on or off -->
+    <string name="rgb_light" tools:keep="@string/rgb_light">RGB light</string>
+    <!-- Toolbar key of the Mechanical style: next RGB lighting pattern -->
+    <string name="rgb_pattern" tools:keep="@string/rgb_pattern">Lighting pattern</string>
     <string name="left" tools:keep="@string/left">Left</string>
     <string name="right" tools:keep="@string/right">Right</string>
     <string name="up" tools:keep="@string/up">Up</string>
@@ -729,6 +733,48 @@ New dictionary:
     <string name="style_name_Rounded" tools:keep="@string/style_name_Rounded">Rounded</string>
     <!-- Name of the BlackBerry 10 inspired keyboard style -->
     <string name="style_name_RCBClassic" tools:keep="@string/style_name_RCBClassic">Fret</string>
+    <!-- Name of the mechanical gaming keyboard style with RGB lighting -->
+    <string name="style_name_Mechanical" tools:keep="@string/style_name_Mechanical">Mechanical Gaming</string>
+    <!-- Mechanical style: live preview of the keyboard lighting in the settings -->
+    <string name="mechanical_preview">Lighting preview</string>
+    <!-- Mechanical style: dark or light keycaps -->
+    <string name="mechanical_keycaps">Keycaps</string>
+    <string name="mechanical_keycaps_dark">Dark</string>
+    <string name="mechanical_keycaps_light">Light</string>
+    <string name="mechanical_keycaps_system">Follow system (light or dark mode)</string>
+    <!-- Mechanical style: RGB lighting effect -->
+    <string name="mechanical_lighting">RGB lighting mode</string>
+    <string name="mechanical_lighting_static" tools:keep="@string/mechanical_lighting_static">Static</string>
+    <string name="mechanical_lighting_rainbow" tools:keep="@string/mechanical_lighting_rainbow">Rainbow</string>
+    <string name="mechanical_lighting_wave" tools:keep="@string/mechanical_lighting_wave">Rainbow wave</string>
+    <string name="mechanical_lighting_breathing" tools:keep="@string/mechanical_lighting_breathing">Breathing</string>
+    <string name="mechanical_lighting_cycle" tools:keep="@string/mechanical_lighting_cycle">Colour cycle</string>
+    <string name="mechanical_lighting_reactive" tools:keep="@string/mechanical_lighting_reactive">Reactive</string>
+    <string name="mechanical_lighting_ripple" tools:keep="@string/mechanical_lighting_ripple">Ripple</string>
+    <string name="mechanical_lighting_off" tools:keep="@string/mechanical_lighting_off">Off</string>
+    <!-- Mechanical style: colour preset of the RGB lighting -->
+    <string name="mechanical_rgb">Colour preset</string>
+    <string name="mechanical_rgb_rainbow" tools:keep="@string/mechanical_rgb_rainbow">Rainbow RGB</string>
+    <string name="mechanical_rgb_cyberpunk" tools:keep="@string/mechanical_rgb_cyberpunk">Cyberpunk</string>
+    <string name="mechanical_rgb_red_dragon" tools:keep="@string/mechanical_rgb_red_dragon">Red Dragon</string>
+    <string name="mechanical_rgb_ice_blue" tools:keep="@string/mechanical_rgb_ice_blue">Ice Blue</string>
+    <string name="mechanical_rgb_emerald_green" tools:keep="@string/mechanical_rgb_emerald_green">Emerald Green</string>
+    <string name="mechanical_rgb_pure_white" tools:keep="@string/mechanical_rgb_pure_white">Pure White</string>
+    <!-- Mechanical style: colour of the static lighting -->
+    <string name="mechanical_color">Lighting colour</string>
+    <!-- Mechanical style: speed of the animated lighting -->
+    <string name="mechanical_speed">Animation speed</string>
+    <!-- Mechanical style: letters lit in the colour of the light under them instead of white -->
+    <string name="mechanical_rgb_lettering">RGB lettering</string>
+    <!-- Mechanical style: pressed keycaps move down -->
+    <string name="mechanical_keypress_animation">Keypress animation</string>
+    <!-- Mechanical style: strength of the RGB lighting -->
+    <string name="mechanical_brightness">RGB brightness</string>
+    <!-- Mechanical style: pressed keys light up brighter -->
+    <string name="mechanical_keypress_light">Light up pressed keys</string>
+    <!-- Mechanical style: switch click sound instead of the system key sound -->
+    <string name="mechanical_sound">Mechanical keycap sound</string>
+    <string name="mechanical_sound_summary">Click and thock of a real mechanical keyboard, used instead of the normal key sound</string>
     <!-- Option for choosing colors -->
     <string name="theme_colors">Colors</string>
     <!-- Option for choosing colors for night mode -->

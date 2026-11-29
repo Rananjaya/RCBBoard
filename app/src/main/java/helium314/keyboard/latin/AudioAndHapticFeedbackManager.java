@@ -30,6 +30,9 @@ public final class AudioAndHapticFeedbackManager {
     private SettingsValues mSettingsValues;
     private boolean mSoundOn;
     private boolean mDoNotDisturb;
+    /** RCBBoard: switch sounds of the Mechanical style, loaded only while that sound is turned on */
+    private Context mContext;
+    private MechanicalSound mMechanicalSound;
 
     private static final AudioAndHapticFeedbackManager sInstance =
             new AudioAndHapticFeedbackManager();
@@ -47,6 +50,7 @@ public final class AudioAndHapticFeedbackManager {
     }
 
     private void initInternal(final Context context) {
+        mContext = context.getApplicationContext();
         mAudioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
         mVibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
     }
@@ -80,13 +84,16 @@ public final class AudioAndHapticFeedbackManager {
 
     public void performAudioFeedback(final int code, final HapticEvent hapticEvent) {
         // if mAudioManager is null, we can't play a sound anyway, so return
-        if (mAudioManager == null) {
+        if (mAudioManager == null || hapticEvent != HapticEvent.KEY_PRESS) {
+            return;
+        }
+        if (mMechanicalSound != null) {
+            // same volume setting as the system key sound, which uses -1 for "system default"
+            final float volume = mSettingsValues.mKeypressSoundVolume < 0 ? 0.6f : mSettingsValues.mKeypressSoundVolume;
+            mMechanicalSound.play(code, volume);
             return;
         }
         if (!mSoundOn) {
-            return;
-        }
-        if (hapticEvent != HapticEvent.KEY_PRESS) {
             return;
         }
         final int sound = switch (code) {
@@ -96,6 +103,18 @@ public final class AudioAndHapticFeedbackManager {
             default -> AudioManager.FX_KEYPRESS_STANDARD;
         };
         mAudioManager.playSoundEffect(sound, mSettingsValues.mKeypressSoundVolume);
+    }
+
+    /** the Mechanical style's own sound switch, silent in silent / vibrate mode and Do Not Disturb */
+    private void updateMechanicalSound() {
+        final boolean wanted = mSettingsValues != null && mSettingsValues.mMechanicalSound && mContext != null
+                && mAudioManager != null && !mDoNotDisturb && mAudioManager.getRingerMode() == AudioManager.RINGER_MODE_NORMAL;
+        if (wanted && mMechanicalSound == null) {
+            mMechanicalSound = new MechanicalSound(mContext);
+        } else if (!wanted && mMechanicalSound != null) {
+            mMechanicalSound.release();
+            mMechanicalSound = null;
+        }
     }
 
     public void performHapticFeedback(final View viewToPerformHapticFeedbackOn, final HapticEvent hapticEvent) {
@@ -121,10 +140,12 @@ public final class AudioAndHapticFeedbackManager {
     public void onSettingsChanged(final SettingsValues settingsValues) {
         mSettingsValues = settingsValues;
         mSoundOn = reevaluateIfSoundIsOn();
+        updateMechanicalSound();
     }
 
     public void onRingerModeChanged(boolean doNotDisturb) {
         mDoNotDisturb = doNotDisturb;
         mSoundOn = reevaluateIfSoundIsOn();
+        updateMechanicalSound();
     }
 }

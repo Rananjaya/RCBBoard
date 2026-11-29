@@ -363,6 +363,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     public void onKeyPressed(@NonNull final Key key, final boolean withPreview) {
         key.onPressed();
         invalidateKey(key);
+        onMechanicalKeyPressed(key);
 
         final Keyboard keyboard = getKeyboard();
         if (keyboard == null) {
@@ -857,7 +858,9 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         }
         else
             spaceText = layoutLanguageOnSpacebar(paint, keyboard.mId.getSubtype(), width);
-        paint.setTypeface(KeyboardTypeface.resolve(spaceText, Typeface.DEFAULT));
+        final Typeface gaming = mechanicalTypeface(); // RCBBoard Mechanical: same lettering as the keys
+        paint.setTypeface(KeyboardTypeface.resolve(spaceText, gaming != null ? gaming : Typeface.DEFAULT));
+        paint.setLetterSpacing(gaming != null ? MECHANICAL_LETTER_SPACING : 0f);
         // Draw language text with shadow
         final float descent = paint.descent();
         final float textHeight = -paint.ascent() + descent;
