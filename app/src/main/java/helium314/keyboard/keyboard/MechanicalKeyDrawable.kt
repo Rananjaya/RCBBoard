@@ -30,19 +30,24 @@ import androidx.core.graphics.ColorUtils
 class MechanicalKeyDrawable(
     res: Resources,
     private val kind: Kind,
-    pressAnimation: Boolean,
+    private val pressAnimation: Boolean,
     private val caps: MechanicalKeycaps = MechanicalKeycaps.DARK,
 ) : Drawable() {
     enum class Kind { LETTER, FUNCTIONAL }
 
     private val density = res.displayMetrics.density
-    private val side = 1f * density
-    private val glowHeight = 5f * density
-    private val chamfer = 3.5f * density
-    private val bevel = 1.6f * density
-    private val skirtDepth = 3f * density
+    /**
+     * size of one design unit (dp) for the current key: smaller for low keys (landscape), so short wide keys keep
+     * the proportions of a keycap instead of looking like flat slabs; normal keys use exactly 1 dp
+     */
+    private var unit = density
+    private val side get() = 1f * unit
+    private val glowHeight get() = 5f * unit
+    private val chamfer get() = 3.5f * unit
+    private val bevel get() = 1.6f * unit
+    private val skirtDepth get() = 3f * unit
     /** how far the top surface moves down when pressed, labels move by the same amount */
-    val pressTravel = if (pressAnimation) 2.2f * density else 0f
+    val pressTravel get() = if (pressAnimation) 2.2f * unit else 0f
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val body = Path()
@@ -67,14 +72,15 @@ class MechanicalKeyDrawable(
     override fun isStateful() = true
 
     override fun onBoundsChange(b: Rect) {
+        unit = density * (b.height() / (FULL_SIZE_KEY_HEIGHT_DP * density)).coerceIn(MIN_SCALE, 1f)
         capBottom = b.bottom - glowHeight
         octagon(body, b.left + side, b.top + side, b.right - side, capBottom, chamfer)
         val faceTop = b.top + side + bevel * 0.6f
         val faceBottom = capBottom - skirtDepth
         octagon(face, b.left + side + bevel, faceTop, b.right - side - bevel, faceBottom, chamfer - bevel * 0.4f)
-        val dishInset = bevel + 2.2f * density
-        octagon(dish, b.left + side + dishInset, faceTop + 2.2f * density, b.right - side - dishInset,
-            faceBottom - 1.6f * density, (chamfer - bevel).coerceAtLeast(density))
+        val dishInset = bevel + 2.2f * unit
+        octagon(dish, b.left + side + dishInset, faceTop + 2.2f * unit, b.right - side - dishInset,
+            faceBottom - 1.6f * unit, (chamfer - bevel).coerceAtLeast(unit))
         faceCenterX = b.exactCenterX()
         faceCenterY = (faceTop + faceBottom) / 2
     }
@@ -91,11 +97,11 @@ class MechanicalKeyDrawable(
         val spread = if (isDown) 1.5f else 1f
         for (i in HALO_ALPHA.indices) {
             paint.color = withAlpha(light, HALO_ALPHA[i] * strength * spread)
-            val grow = (i + 1) * density * spread
-            canvas.drawRect(left - grow, capBottom - density, right + grow, capBottom + glowHeight * (i + 1) / HALO_ALPHA.size, paint)
+            val grow = (i + 1) * unit * spread
+            canvas.drawRect(left - grow, capBottom - unit, right + grow, capBottom + glowHeight * (i + 1) / HALO_ALPHA.size, paint)
         }
         paint.color = withAlpha(light, strength)
-        canvas.drawRect(left, capBottom - density, right, capBottom + 2f * density, paint)
+        canvas.drawRect(left, capBottom - unit, right, capBottom + 2f * unit, paint)
 
         // cap body, its lower wall catches some of the light
         paint.color = if (kind == Kind.LETTER) caps.body else caps.bodyFunctional
@@ -140,6 +146,9 @@ class MechanicalKeyDrawable(
 
     companion object {
         private const val PRESSED_SCALE = 0.965f
+        /** keys at least this high (dp) are drawn at full size, as in portrait */
+        private const val FULL_SIZE_KEY_HEIGHT_DP = 50f
+        private const val MIN_SCALE = 0.7f
         private const val OPAQUE = 0xFF000000.toInt()
         private val HALO_ALPHA = floatArrayOf(0.6f, 0.32f, 0.14f)
 

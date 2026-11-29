@@ -41,11 +41,13 @@ class MechanicalLighting(
     private val animate: Boolean,
     /** letters lit in the colour of the light under them (on by default), white otherwise */
     val rgbLettering: Boolean = true,
+    /** where the rainbow wave and light wave move to */
+    private val waveDirection: WaveDirection = WaveDirection.LEFT_TO_RIGHT,
     /** display density, for the distances of the reactive and ripple effects */
     density: Float = 1f,
 ) {
     enum class Mode(val prefValue: String) {
-        STATIC("static"), RAINBOW("rainbow"), RAINBOW_WAVE("wave"), BREATHING("breathing"),
+        STATIC("static"), RAINBOW("rainbow"), RAINBOW_WAVE("wave"), LIGHT_WAVE("light_wave"), BREATHING("breathing"),
         COLOR_CYCLE("cycle"), REACTIVE("reactive"), RIPPLE("ripple"), OFF("off");
 
         /** the next mode for the toolbar's pattern key, Off is skipped (from Off it goes to Rainbow, the default) */
@@ -86,7 +88,7 @@ class MechanicalLighting(
 
     /** whether the light changes over time, so the keyboard should be redrawn on the next frame */
     fun needsFrames(now: Long): Boolean = animate && when (mode) {
-        Mode.RAINBOW_WAVE, Mode.BREATHING, Mode.COLOR_CYCLE -> true
+        Mode.RAINBOW_WAVE, Mode.LIGHT_WAVE, Mode.BREATHING, Mode.COLOR_CYCLE -> true
         Mode.REACTIVE, Mode.RIPPLE -> pressTime.any { now - it < effectMillis }
         else -> false
     }
@@ -104,7 +106,9 @@ class MechanicalLighting(
         var strength = when (mode) {
             Mode.STATIC -> { color = staticColor; IDLE }
             Mode.RAINBOW -> IDLE
-            Mode.RAINBOW_WAVE -> { color = palette.colorAtWrapped(position - time / WAVE_SECONDS); IDLE }
+            Mode.RAINBOW_WAVE -> { color = palette.colorAtWrapped(wavePosition(x, y, width, height) - time / WAVE_SECONDS); IDLE }
+            // colours stay where they are, a band of brightness rolls over them
+            Mode.LIGHT_WAVE -> IDLE * (0.15f + 0.85f * (0.5f + 0.5f * cos(2 * PI * (wavePosition(x, y, width, height) - time / WAVE_SECONDS)).toFloat()))
             Mode.BREATHING -> if (animate) IDLE * (0.15f + 0.85f * (0.5f - 0.5f * cos(2 * PI * time / BREATH_SECONDS).toFloat())) else IDLE
             Mode.COLOR_CYCLE -> { color = palette.colorAtWrapped(time / CYCLE_SECONDS); IDLE }
             Mode.REACTIVE -> if (animate) pressEffect(x, y, now, ripple = false) else 0f
@@ -113,6 +117,24 @@ class MechanicalLighting(
         }
         if (pressed && keypressLight) strength = 1f
         return ColorUtils.setAlphaComponent(color, (strength.coerceIn(0f, 1f) * brightness * 255).toInt())
+    }
+
+    /** position along the wave direction (one keyboard = 1); the wave moves towards higher values */
+    private fun wavePosition(x: Float, y: Float, width: Float, height: Float): Float = when (waveDirection) {
+        // slightly diagonal, like the static rainbow
+        WaveDirection.LEFT_TO_RIGHT -> (x + DIAGONAL * y) / max(1f, width + DIAGONAL * height)
+        WaveDirection.RIGHT_TO_LEFT -> -x / max(1f, width)
+        WaveDirection.TOP_TO_BOTTOM -> y / max(1f, height)
+        WaveDirection.BOTTOM_TO_TOP -> -y / max(1f, height)
+    }
+
+    enum class WaveDirection(val prefValue: String) {
+        LEFT_TO_RIGHT("ltr"), RIGHT_TO_LEFT("rtl"), TOP_TO_BOTTOM("down"), BOTTOM_TO_TOP("up");
+
+        companion object {
+            @JvmStatic
+            fun fromPref(value: String?) = entries.firstOrNull { it.prefValue == value } ?: LEFT_TO_RIGHT
+        }
     }
 
     private fun pressEffect(x: Float, y: Float, now: Long, ripple: Boolean): Float {
@@ -135,7 +157,7 @@ class MechanicalLighting(
     companion object {
         /** modes where the speed setting matters */
         @JvmField
-        val ANIMATED_MODES = setOf(Mode.RAINBOW_WAVE, Mode.BREATHING, Mode.COLOR_CYCLE, Mode.REACTIVE, Mode.RIPPLE)
+        val ANIMATED_MODES = setOf(Mode.RAINBOW_WAVE, Mode.LIGHT_WAVE, Mode.BREATHING, Mode.COLOR_CYCLE, Mode.REACTIVE, Mode.RIPPLE)
         private const val MAX_PRESSES = 8
         private const val EFFECT_MILLIS = 900f
         /** strength of the light when the key is not pressed */
@@ -158,6 +180,7 @@ class MechanicalLighting(
                 prefs.getBoolean(Settings.PREF_MECHANICAL_KEYPRESS_LIGHT, Defaults.PREF_MECHANICAL_KEYPRESS_LIGHT),
                 animationsAllowed(context),
                 prefs.getBoolean(Settings.PREF_MECHANICAL_RGB_LETTERING, Defaults.PREF_MECHANICAL_RGB_LETTERING),
+                WaveDirection.fromPref(prefs.getString(Settings.PREF_MECHANICAL_WAVE_DIRECTION, Defaults.PREF_MECHANICAL_WAVE_DIRECTION)),
                 context.resources.displayMetrics.density,
             )
         }

@@ -88,6 +88,8 @@ fun AppearanceScreen(
         if (mechanical && lighting == MechanicalLighting.Mode.STATIC) Settings.PREF_MECHANICAL_COLOR else null,
         if (mechanical && lighting != MechanicalLighting.Mode.OFF) Settings.PREF_MECHANICAL_BRIGHTNESS else null,
         if (mechanical && lighting in MechanicalLighting.ANIMATED_MODES) Settings.PREF_MECHANICAL_SPEED else null,
+        if (mechanical && (lighting == MechanicalLighting.Mode.RAINBOW_WAVE || lighting == MechanicalLighting.Mode.LIGHT_WAVE))
+            Settings.PREF_MECHANICAL_WAVE_DIRECTION else null,
         if (mechanical && lighting != MechanicalLighting.Mode.OFF) Settings.PREF_MECHANICAL_KEYPRESS_LIGHT else null,
         if (mechanical && lighting != MechanicalLighting.Mode.OFF) Settings.PREF_MECHANICAL_RGB_LETTERING else null,
         if (mechanical) Settings.PREF_MECHANICAL_KEYPRESS_ANIMATION else null,
@@ -242,6 +244,13 @@ fun createAppearanceSettings(context: Context) = listOf(
     },
     Setting(context, Settings.PREF_MECHANICAL_RGB_LETTERING, R.string.mechanical_rgb_lettering) {
         SwitchPreference(it, Defaults.PREF_MECHANICAL_RGB_LETTERING) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_MECHANICAL_WAVE_DIRECTION, R.string.mechanical_wave_direction) { setting ->
+        val ctx = LocalContext.current
+        val items = MechanicalLighting.WaveDirection.entries.map {
+            it.prefValue.getStringResourceOrName("mechanical_wave_", ctx) to it.prefValue
+        }
+        ListPreference(setting, items, Defaults.PREF_MECHANICAL_WAVE_DIRECTION) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
     Setting(context, Settings.PREF_MECHANICAL_KEYPRESS_ANIMATION, R.string.mechanical_keypress_animation) {
         SwitchPreference(it, Defaults.PREF_MECHANICAL_KEYPRESS_ANIMATION) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }

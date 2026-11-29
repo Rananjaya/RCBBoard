@@ -69,6 +69,28 @@ class MechanicalLightingTest {
         }
     }
 
+    @Test fun lightWaveMovesBrightnessButKeepsColours() {
+        val light = lighting(Mode.LIGHT_WAVE)
+        assertTrue(light.needsFrames(0))
+        val before = light.lightAt(500f, 200f, width, height, 0, false)
+        val later = light.lightAt(500f, 200f, width, height, 1000, false)
+        assertEquals(before and 0xFFFFFF, later and 0xFFFFFF) // same colour
+        assertNotEquals(Color.alpha(before), Color.alpha(later)) // different brightness
+    }
+
+    @Test fun waveDirectionsMoveTheRightWay() {
+        fun wave(direction: MechanicalLighting.WaveDirection) =
+            MechanicalLighting(Mode.RAINBOW_WAVE, MechanicalRgb.RAINBOW, Color.CYAN, 1f, 1f, true, true, true, direction)
+        // after a quarter of the wave period, a key shows the colour its left / upper neighbour had before
+        val ltr = wave(MechanicalLighting.WaveDirection.LEFT_TO_RIGHT)
+        val rtl = wave(MechanicalLighting.WaveDirection.RIGHT_TO_LEFT)
+        val down = wave(MechanicalLighting.WaveDirection.TOP_TO_BOTTOM)
+        assertEquals(ltr.lightAt(500f, 0f, width, 0f, 0, false), ltr.lightAt(750f, 0f, width, 0f, 1000, false))
+        assertEquals(rtl.lightAt(500f, 0f, width, height, 0, false), rtl.lightAt(250f, 0f, width, height, 1000, false))
+        assertEquals(down.lightAt(0f, 100f, width, height, 0, false), down.lightAt(0f, 200f, width, height, 1000, false))
+        assertEquals(MechanicalLighting.WaveDirection.LEFT_TO_RIGHT, MechanicalLighting.WaveDirection.fromPref(Defaults.PREF_MECHANICAL_WAVE_DIRECTION))
+    }
+
     @Test fun reducedMotionStopsAnimation() {
         for (mode in Mode.entries) {
             val light = lighting(mode, animate = false)
