@@ -747,6 +747,7 @@ New dictionary:
     <string name="mechanical_lighting_static" tools:keep="@string/mechanical_lighting_static">Static</string>
     <string name="mechanical_lighting_rainbow" tools:keep="@string/mechanical_lighting_rainbow">Rainbow</string>
     <string name="mechanical_lighting_wave" tools:keep="@string/mechanical_lighting_wave">Rainbow wave</string>
+    <string name="mechanical_lighting_light_wave" tools:keep="@string/mechanical_lighting_light_wave">Light wave</string>
     <string name="mechanical_lighting_breathing" tools:keep="@string/mechanical_lighting_breathing">Breathing</string>
     <string name="mechanical_lighting_cycle" tools:keep="@string/mechanical_lighting_cycle">Colour cycle</string>
     <string name="mechanical_lighting_reactive" tools:keep="@string/mechanical_lighting_reactive">Reactive</string>
@@ -766,6 +767,12 @@ New dictionary:
     <string name="mechanical_speed">Animation speed</string>
     <!-- Mechanical style: letters lit in the colour of the light under them instead of white -->
     <string name="mechanical_rgb_lettering">RGB lettering</string>
+    <!-- Mechanical style: where the rainbow wave and light wave move to -->
+    <string name="mechanical_wave_direction">Wave direction</string>
+    <string name="mechanical_wave_ltr" tools:keep="@string/mechanical_wave_ltr">Left to right</string>
+    <string name="mechanical_wave_rtl" tools:keep="@string/mechanical_wave_rtl">Right to left</string>
+    <string name="mechanical_wave_down" tools:keep="@string/mechanical_wave_down">Top to bottom</string>
+    <string name="mechanical_wave_up" tools:keep="@string/mechanical_wave_up">Bottom to top</string>
     <!-- Mechanical style: pressed keycaps move down -->
     <string name="mechanical_keypress_animation">Keypress animation</string>
     <!-- Mechanical style: strength of the RGB lighting -->

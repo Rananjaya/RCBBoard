@@ -51,6 +51,7 @@ object Defaults {
     const val PREF_MECHANICAL_COLOR = 0xFF22D3EE.toInt()
     const val PREF_MECHANICAL_BRIGHTNESS = 0.7f
     const val PREF_MECHANICAL_SPEED = 1f
+    const val PREF_MECHANICAL_WAVE_DIRECTION = "ltr"
     const val PREF_MECHANICAL_KEYPRESS_ANIMATION = true
     const val PREF_MECHANICAL_KEYPRESS_LIGHT = true
     const val PREF_MECHANICAL_RGB_LETTERING = true
