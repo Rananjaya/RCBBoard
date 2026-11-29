@@ -136,7 +136,7 @@ class MechanicalKeyDrawable(
         canvas.drawRoundRect(bodyRect, radius, radius, edge)
         // bright line where the light comes out under the cap, with a hot white core
         paint.color = withAlpha(light, strength)
-        rect.set(left, capBottom - 1.2f * unit, right, capBottom + 1.4f * unit)
+        rect.set(left, capBottom - 0.6f * unit, right, capBottom + 1.2f * unit)
         canvas.drawRoundRect(rect, rect.height() / 2, rect.height() / 2, paint)
         paint.color = withAlpha(ColorUtils.blendARGB(opaqueLight, Color.WHITE, 0.55f), strength * 0.9f)
         rect.set(left + 2f * radius, capBottom - 0.4f * unit, right - 2f * radius, capBottom + 0.5f * unit)
@@ -194,9 +194,9 @@ class MechanicalKeyDrawable(
         private const val FULL_SIZE_KEY_HEIGHT_DP = 50f
         private const val MIN_SCALE = 0.7f
         private const val OPAQUE = 0xFF000000.toInt()
-        private val BLOOM_ALPHA = floatArrayOf(0.75f, 0.5f, 0.32f, 0.18f, 0.09f, 0.04f)
+        private val BLOOM_ALPHA = floatArrayOf(0.5f, 0.3f, 0.17f, 0.09f, 0.04f)
         /** light on the walls: layers from the bottom up to [WALL_LIGHT_HEIGHT] of the cap, adding up to a gradient */
-        private val WALL_LIGHT = floatArrayOf(0.04f, 0.06f, 0.08f, 0.11f, 0.15f, 0.22f)
+        private val WALL_LIGHT = floatArrayOf(0.02f, 0.03f, 0.04f, 0.05f, 0.06f, 0.08f)
         private val WALL_LIGHT_HEIGHT = floatArrayOf(0.6f, 0.45f, 0.33f, 0.23f, 0.15f, 0.08f)
     }
 }
