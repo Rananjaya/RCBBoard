@@ -35,7 +35,7 @@ enum class MechanicalKeycaps(
     @ColorInt val hint: Int,
 ) {
     DARK(Color.BLACK, 0xFF26272B.toInt(), 0xFF16171A.toInt(), 0xFF1C1D21.toInt(), 0xFF111215.toInt(),
-        0x1CFFFFFF, 0x66000000, 0.07f, 0x8C000000.toInt(), 0xFFF2F3F5.toInt(), 0xFF8A8F98.toInt()),
+        0x1CFFFFFF, 0x66000000, 0.07f, 0x59000000, 0xFFF2F3F5.toInt(), 0xFF8A8F98.toInt()),
     LIGHT(0xFFE3E5EA.toInt(), 0xFFFBFBFC.toInt(), 0xFFC9CDD4.toInt(), 0xFFEDEFF2.toInt(), 0xFFBCC1C9.toInt(),
         0xCCFFFFFF.toInt(), 0x33000000, 0.6f, 0x26000000, 0xFF25272C.toInt(), 0xFF6B7280.toInt());
 

@@ -48,10 +48,12 @@ class MechanicalKeyDrawable(
      */
     private var unit = density
     private val side get() = 1f * unit
-    private val glowHeight get() = 6f * unit
+    private val glowHeight get() = 7f * unit
     private val radius get() = 5f * unit
-    private val bevel get() = 1.8f * unit
-    private val skirtDepth get() = 4f * unit
+    /** visible width of the side walls */
+    private val bevel get() = 2.8f * unit
+    /** visible height of the lower wall */
+    private val skirtDepth get() = 6f * unit
     /** how far the top surface moves down when pressed, labels move by the same amount */
     val pressTravel get() = if (pressAnimation) 2.2f * unit else 0f
 
@@ -119,13 +121,17 @@ class MechanicalKeyDrawable(
         // cap body: side walls, lighter at the top and dark at the bottom
         shade(bodyShader, bodyRect)
         canvas.drawRoundRect(bodyRect, radius, radius, shaded)
-        // the lower wall reflects the light from below, strongest at the bottom edge
-        for (i in REFLECTION_ALPHA.indices) {
-            val top = capBottom - skirtDepth * (REFLECTION_ALPHA.size - i) / REFLECTION_ALPHA.size
-            paint.color = withAlpha(light, REFLECTION_ALPHA[i] * strength)
-            rect.set(bodyRect.left + unit, top, bodyRect.right - unit, capBottom)
-            canvas.drawRoundRect(rect, radius * 0.8f, radius * 0.8f, paint)
+        // the walls are lit from below: strongest at the bottom, fading up the sides
+        for (i in WALL_LIGHT.indices) {
+            val top = capBottom - bodyRect.height() * WALL_LIGHT_HEIGHT[i]
+            paint.color = withAlpha(light, WALL_LIGHT[i] * strength)
+            rect.set(bodyRect.left, top, bodyRect.right, capBottom)
+            canvas.drawRoundRect(rect, radius, radius, paint)
         }
+        // the light catches the outer edge of the cap
+        edge.strokeWidth = unit
+        edge.color = withAlpha(light, 0.22f * strength)
+        canvas.drawRoundRect(bodyRect, radius, radius, edge)
         // bright line where the light comes out under the cap, with a hot white core
         paint.color = withAlpha(light, strength)
         rect.set(left, capBottom - 1.2f * unit, right, capBottom + 1.4f * unit)
@@ -186,7 +192,9 @@ class MechanicalKeyDrawable(
         private const val FULL_SIZE_KEY_HEIGHT_DP = 50f
         private const val MIN_SCALE = 0.7f
         private const val OPAQUE = 0xFF000000.toInt()
-        private val BLOOM_ALPHA = floatArrayOf(0.6f, 0.38f, 0.22f, 0.12f, 0.06f)
-        private val REFLECTION_ALPHA = floatArrayOf(0.12f, 0.22f, 0.38f)
+        private val BLOOM_ALPHA = floatArrayOf(0.75f, 0.5f, 0.32f, 0.18f, 0.09f, 0.04f)
+        /** light on the walls: layers from the bottom up to [WALL_LIGHT_HEIGHT] of the cap, adding up to a gradient */
+        private val WALL_LIGHT = floatArrayOf(0.04f, 0.06f, 0.08f, 0.11f, 0.15f, 0.22f)
+        private val WALL_LIGHT_HEIGHT = floatArrayOf(0.6f, 0.45f, 0.33f, 0.23f, 0.15f, 0.08f)
     }
 }

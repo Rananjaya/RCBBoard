@@ -353,6 +353,7 @@ public class KeyboardView extends View {
 
     private static final Typeface MECHANICAL_TYPEFACE = Typeface.create("sans-serif-condensed", Typeface.BOLD);
     protected static final float MECHANICAL_LETTER_SPACING = 0.04f;
+    protected static final float MECHANICAL_LABEL_SCALE = 0.85f;
 
     /** RCBBoard Mechanical: typeface for all labels (letters, numbers, symbols, space bar), null to keep the normal one */
     @Nullable
@@ -505,7 +506,9 @@ public class KeyboardView extends View {
             final Typeface gaming = mechanicalTypeface();
             paint.setTypeface(KeyboardTypeface.resolve(label, gaming != null ? gaming : key.selectTypeface(params)));
             paint.setLetterSpacing(gaming != null ? MECHANICAL_LETTER_SPACING : 0f);
-            paint.setTextSize(key.selectTextSize(params) * mFontSizeMultiplier);
+            // Mechanical: slightly smaller letters, so they sit on the keycap's top surface like real legends
+            final float labelScale = mMechanicalLighting != null ? MECHANICAL_LABEL_SCALE : 1f;
+            paint.setTextSize(key.selectTextSize(params) * mFontSizeMultiplier * labelScale);
             final float labelCharHeight = TypefaceUtils.getReferenceCharHeight(paint);
             final float labelCharWidth = TypefaceUtils.getReferenceCharWidth(paint);
 
