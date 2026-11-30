@@ -27,6 +27,7 @@ Everything else is as stated in the GPL-3.0 (`GPL-3.0.txt`).
 - `app/src/main/java/helium314/keyboard/keyboard/MechanicalKeycaps.kt`
 - `app/src/main/java/helium314/keyboard/keyboard/MechanicalLighting.kt`
 - `app/src/main/java/helium314/keyboard/keyboard/MechanicalPreviewView.kt`
+- `app/src/main/java/helium314/keyboard/keyboard/MechanicalStrip.kt`
 - `app/src/main/java/helium314/keyboard/keyboard/MechanicalRgb.kt`
 - `app/src/main/java/helium314/keyboard/latin/MechanicalSound.kt`
 - `app/src/main/java/helium314/keyboard/settings/preferences/MechanicalPreview.kt`
