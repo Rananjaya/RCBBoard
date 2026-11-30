@@ -6,12 +6,12 @@
 
 **A private, offline keyboard for Android, for English and Sinhala.**
 
-[![Source version 4.3-beta1](https://img.shields.io/badge/source%20version-4.3--beta1-informational)](#download-and-install)
+[![Latest release](https://img.shields.io/github/v/release/Rananjaya/RCBBoard?label=release)](https://github.com/Rananjaya/RCBBoard/releases)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 [![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3DDC84)](#download-and-install)
 [![No internet permission](https://img.shields.io/badge/internet%20permission-none-brightgreen)](#privacy-and-security)
 
-[Download](#download-and-install) · [Features](#features) · [English and Sinhala](#english-and-sinhala) · [Privacy](#privacy-and-security) · [Contributing](#contributing)
+[Download](#download-and-install) · [Features](#features) · [Mechanical Gaming](#mechanical-gaming-style) · [Predictions](#offline-prediction-engine) · [English and Sinhala](#english-and-sinhala) · [Privacy](#privacy-and-security) · [Contributing](#contributing)
 
 </div>
 
@@ -25,29 +25,72 @@ RCBBoard is a personal project by [Rananjaya](https://github.com/Rananjaya), mad
 
 <table>
   <tr>
-    <td align="center"><img src="docs/images/screenshots/english-suggestions.png" width="250" alt="English typing with word suggestions"><br><sub>English suggestions</sub></td>
-    <td align="center"><img src="docs/images/screenshots/sinhala-wijesekara.png" width="250" alt="Sinhala Wijesekara layout with Sinhala suggestions"><br><sub>Sinhala · Wijesekara</sub></td>
-    <td align="center"><img src="docs/images/screenshots/emoji-suggestions.png" width="250" alt="Emoji suggestion for the word pizza"><br><sub>Emoji suggestions</sub></td>
+    <td align="center"><img src="docs/images/screenshots/english-suggestions.png" width="250" alt="English typing with word completions"><br><sub>English suggestions</sub></td>
+    <td align="center"><img src="docs/images/screenshots/next-word.png" width="250" alt="Next-word predictions after See you at the"><br><sub>Next-word predictions</sub></td>
+    <td align="center"><img src="docs/images/screenshots/emoji-suggestions.png" width="250" alt="Pizza emoji suggested for the word pizza"><br><sub>Emoji suggestions</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/images/screenshots/next-word-dark.png" width="250" alt="Next-word predictions in the dark theme"><br><sub>Next-word predictions</sub></td>
-    <td align="center"><img src="docs/images/screenshots/sinhala-dark.png" width="250" alt="Sinhala sentence typed in the dark theme"><br><sub>Sinhala · dark theme</sub></td>
+    <td align="center"><img src="docs/images/screenshots/sinhala-singlish.png" width="250" alt="Singlish typing turned into Sinhala with suggestions"><br><sub>Sinhala · Singlish</sub></td>
+    <td align="center"><img src="docs/images/screenshots/sinhala-wijesekara.png" width="250" alt="Sinhala Wijesekara layout with Sinhala suggestions"><br><sub>Sinhala · Wijesekara</sub></td>
     <td align="center"><img src="docs/images/screenshots/symbols-toolbar.png" width="250" alt="Symbols layout with the editing toolbar"><br><sub>Symbols and toolbar</sub></td>
   </tr>
 </table>
 
 ## Features
 
-- **Suggestions and spell check** from dictionaries, with next-word predictions that learn from what you type.
+- **Suggestions, autocorrection and spell check** from bundled English and Sinhala dictionaries.
+- **Offline next-word predictions** that use the last three words and learn from what you type, see [Offline prediction engine](#offline-prediction-engine).
 - **Emoji search and suggestions**, inline and in a separate search, using the bundled emoji dictionaries.
-- **Themes**: styles, colours and a background image; follows the system day/night setting on Android 10+ (and some versions of Android 9) and dynamic colours on Android 12+.
+- **Keyboard styles**: Material, Holo, Rounded, **Fret** (inspired by BlackBerry 10 keyboards) and **[Mechanical Gaming](#mechanical-gaming-style)** with RGB lighting.
+- **Themes**: colours and a background image; follows the system day/night setting on Android 10+ (and some versions of Android 9) and dynamic colours on Android 12+.
+- **App icon**: choose Classic, Gaming, Neon, Dragon, RGB keys or Bolt in *Settings → Appearance → App icon*.
 - **Custom layouts**: edit the main keyboard [layouts](layouts.md) (when *use system languages* is turned off) and special layouts such as symbols, numbers and the functional keys.
 - **Clipboard history**, one-handed mode, split keyboard and a number pad.
 - **Backup and restore** of settings and learned words / history.
 - **Emoji row**: off by default; turn it on in *Settings → Preferences → Emoji row*. It shows your 10 most recently used emoji above the letter and symbol keys (filled up with popular ones until you have used enough), updates the next time the keyboard opens, and is hidden in password fields. Emoji used in incognito mode are not remembered.
+- **Clean keys**: the small long-press symbols on the keys are off by default; turn on *Show key hints* in *Settings → Preferences* to see them.
 - **Glide typing** is disabled in the standard build. There is no user setting to enable it.
 
-The [HeliBoard wiki](https://github.com/HeliBorg/HeliBoard/wiki) explains these features in detail, including the [FAQ](https://github.com/HeliBorg/HeliBoard/wiki/FAQ) and [hidden features](https://github.com/HeliBorg/HeliBoard/wiki/9.-Hidden-features).
+The [HeliBoard wiki](https://github.com/HeliBorg/HeliBoard/wiki) explains the features inherited from HeliBoard in detail, including the [FAQ](https://github.com/HeliBorg/HeliBoard/wiki/FAQ) and [hidden features](https://github.com/HeliBorg/HeliBoard/wiki/9.-Hidden-features).
+
+## Mechanical Gaming style
+
+A keyboard style with realistic mechanical keycaps lit by RGB light from underneath. Choose it in *Settings → Appearance → Style → Mechanical Gaming*; its settings appear below the style, with a live preview.
+
+<p align="center"><img src="docs/images/screenshots/mechanical-wave.gif" width="360" alt="Mechanical Gaming keyboard with a moving rainbow wave of RGB light"></p>
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/screenshots/mechanical-rgb.png" width="250" alt="Mechanical keycaps with rainbow RGB lighting and lit lettering"><br><sub>RGB lighting</sub></td>
+    <td align="center"><img src="docs/images/screenshots/mechanical-header.png" width="250" alt="Toolbar icons lit in RGB colours above the keys"><br><sub>Lit toolbar header</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/screenshots/mechanical-dragon.png" width="250" alt="Mechanical keyboard on the Dragon background"><br><sub>Dragon background</sub></td>
+    <td align="center"><img src="docs/images/screenshots/mechanical-light.png" width="250" alt="Mechanical style with light keycaps"><br><sub>Light keycaps</sub></td>
+  </tr>
+</table>
+
+- **13 lighting patterns:** Static, Rainbow, Rainbow wave, Light wave, Breathing, Colour cycle, Reactive, Ripple, Starlight, Rain, Comet, Dash and Off. Wave patterns can move left to right, right to left, up or down.
+- **6 colour presets:** Rainbow RGB, Cyberpunk, Red Dragon, Ice Blue, Emerald Green and Pure White, or any single colour with Static.
+- **Brightness, speed, RGB lettering** (letters lit in the colour of the light under them), a light-up of pressed keys and a press animation.
+- **Toolbar and suggestions** are lit by the same light, with an RGB line along the bottom (*Header light*). Two toolbar keys turn the light on or off and switch the pattern without closing the keyboard.
+- **Dark, light or system keycaps**, and backgrounds: Plain (default), Dragon, Circuit, Hex grid, Synthwave, Nebula or your own image.
+- **Keycap sound**: an optional click and thock of a mechanical keyboard, silent in silent mode and Do Not Disturb.
+- **Battery friendly:** the light only moves while the keyboard is visible, and stands still with battery saver or Android's *Remove animations* setting.
+
+The Mechanical Gaming style, its artwork and the dragon emblem are by Rananjaya Bandara (Ranger Apps), with additional attribution terms in [`licenses/MECHANICAL_GAMING_TERMS.md`](licenses/MECHANICAL_GAMING_TERMS.md).
+
+## Offline prediction engine
+
+English predictions run entirely on the phone. They are statistical, not AI: no neural network, no language model and no internet.
+
+- **Next word from context:** RCBBoard looks at the previous one, two or three words to predict the next one, using word-pair data and compact phrase files for English (UK and US).
+- **Learns from you:** a phrase you type is predicted about 1.5 seconds later; a new word is learned after you use it twice, and typos you correct are not learned. Nothing is learned in password fields or incognito mode.
+- **Careful autocorrection:** about 78–80 % of typos are corrected, while correctly typed words are left alone (0 wrongly corrected in the benchmark), and lower-case words are not changed into names.
+- **Fast:** suggestions while typing take under 20 ms (95th percentile on an emulator), next-word lookups under 0.5 ms.
+- **Sinhala is unchanged:** Sinhala, Singlish and Wijesekara use the bundled Sinhala dictionary, exactly as before.
+
+On held-out English sentences, the right next word is among the three suggestions **39 %** of the time (up from 0 % for UK and 17 % for US English), and predictions save about **42 %** of keystrokes. The data comes from [Tatoeba](https://tatoeba.org) (CC BY 2.0 FR) and [SCOWL](http://wordlist.aspell.net) word lists, credited in [`licenses/THIRD_PARTY_NOTICES.md`](licenses/THIRD_PARTY_NOTICES.md). How it works and how it was measured: [`docs/prediction/`](docs/prediction/).
 
 ## English and Sinhala
 
