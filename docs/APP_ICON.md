@@ -23,7 +23,8 @@ Settings → Appearance → App icon switches the launcher icon (`AppIcon.kt`). 
 | --- | --- | --- |
 | Classic | `ic_launcher_rcb_*` | `make_icon.py` |
 | Gaming, Neon (keycap with the letters) | `ic_launcher_gaming_*`, `ic_launcher_neon_*` | `make_gaming_icons.py`, from the classic icon's shapes |
-| Dragon, RGB keys, Bolt (no letters) | `ic_launcher_dragon_*`, `ic_launcher_rgb_keys_*`, `ic_launcher_bolt_*` | `make_symbol_icons.py` (original drawings) |
+| RGB keys, Bolt (no letters) | `ic_launcher_rgb_keys_*`, `ic_launcher_bolt_*` | `make_symbol_icons.py` (original drawings) |
+| Dragon (no letters) | `ic_launcher_dragon_*`, `drawable-nodpi/ic_launcher_dragon_art.webp` | `make_dragon_emblem.py`, from the dragon emblem artwork by Rananjaya Bandara (Ranger Apps) |
 
 The icons without letters have no monochrome layer, so themed icons (Android 13+) show them in colour. The launcher may take a few seconds to show a new icon, and some launchers remove a home screen shortcut of the previous icon.
 

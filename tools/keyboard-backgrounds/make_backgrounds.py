@@ -3,13 +3,13 @@
 # Additional terms (GPL-3.0 section 7): the copyright line and author attribution must be kept unchanged,
 # see licenses/MECHANICAL_GAMING_TERMS.md. Mechanical Gaming keyboard style by Rananjaya Bandara (Ranger Apps).
 """Draws the built-in keyboard backgrounds of the Mechanical style (all original, generated here).
+The Dragon background is made from the dragon emblem artwork by tools/app-icon/make_dragon_emblem.py.
 
 Run from the repository root: python3 tools/keyboard-backgrounds/make_backgrounds.py
 Needs Pillow with WebP support. The images are dark, so keycaps and lettering stay readable on them.
 """
 import math
 import random
-import re
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
@@ -37,63 +37,6 @@ def lines_glow(img, draw, blur, core=True):
     img = _add(img, layer.filter(ImageFilter.GaussianBlur(blur)))
     img = _add(img, layer.filter(ImageFilter.GaussianBlur(blur / 3)))
     return _add(img, layer) if core else img
-
-
-# the dragon of the app icon (tools/app-icon/make_symbol_icons.py), in a 108 x 108 box
-DRAGON = ("M30,48 C33,43 40,40 47,38 L51,34 L52,19 L57,32 L63,16 L62,32 "
-          "C67,31 71,30 75,27 C79,24 84,24 87,21 C86,27 81,31 77,34 C82,34 87,35 90,33 C89,39 84,43 80,45 "
-          "C84,46 88,48 91,47 C89,54 84,57 80,58 C83,61 86,65 87,70 C83,69 80,68 77,67 "
-          "C77,76 68,85 55,87 C65,89 77,86 86,78 C84,85 76,92 64,92 C52,92 42,87 40,80 "
-          "C38,72 46,66 56,62 C62,59 63,55 58,54 C54,53 50,56 46,56 C42,56 38,55 35,53 L41,51 L33,51 Z")
-
-
-def flatten(path, steps=16):
-    """points of an SVG path made of M, L, C and Z commands"""
-    tokens = re.findall(r"[MLCZ]|-?[0-9.]+", path)
-    points, i, command = [], 0, None
-    while i < len(tokens):
-        if tokens[i] in "MLCZ":
-            command = tokens[i]
-            i += 1
-            if command == "Z":
-                continue
-        if command in "ML":
-            points.append((float(tokens[i]), float(tokens[i + 1])))
-            i += 2
-        elif command == "C":
-            p0 = points[-1]
-            p1, p2, p3 = [(float(tokens[i + k]), float(tokens[i + k + 1])) for k in (0, 2, 4)]
-            for n in range(1, steps + 1):
-                t = n / steps
-                points.append(tuple((1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d
-                                    for a, b, c, d in zip(p0, p1, p2, p3)))
-            i += 6
-    return points
-
-
-def dragon():
-    rnd = random.Random(7)
-    img = gradient((18, 4, 4), (6, 2, 3))
-    # warm light from below right, like fire
-    img = _add(img, _radial((1120, 760), 700, (110, 26, 8)))
-    s, ox, oy = 9.5, 420, -20
-    outline = [(ox + x * s, oy + y * s) for x, y in flatten(DRAGON)]
-    # glowing outline, a dark body, and a sharp ember edge on top
-    img = lines_glow(img, lambda d: d.line(outline + [outline[0]], fill=(255, 80, 30), width=5), 18)
-    mask = Image.new("L", img.size)
-    ImageDraw.Draw(mask).polygon(outline, fill=255)
-    img.paste(Image.new("RGB", img.size, (38, 8, 6)), (0, 0), mask.filter(ImageFilter.GaussianBlur(2)))
-    img = lines_glow(img, lambda d: d.line(outline + [outline[0]], fill=(255, 110, 40), width=3), 6)
-    eye = [(ox + x * s, oy + y * s) for x, y in [(44, 43), (51, 40.5), (48.5, 44.2)]]
-    img = lines_glow(img, lambda d: d.polygon(eye, fill=(255, 230, 160)), 14)
-
-    def embers(d):
-        for _ in range(170):
-            x, y = rnd.uniform(0, W), rnd.uniform(0, H)
-            r = rnd.uniform(1.5, 4.5)
-            c = rnd.choice([(255, 110, 20), (255, 160, 40), (255, 70, 20)])
-            d.ellipse([x - r, y - r, x + r, y + r], fill=c)
-    return lines_glow(img, embers, 5)
 
 
 def _radial(center, radius, color):
@@ -204,6 +147,6 @@ def nebula():
     return lines_glow(img, stars, 3)
 
 
-for name, make in [("dragon", dragon), ("circuit", circuit), ("hex", hexgrid), ("synthwave", synthwave), ("nebula", nebula)]:
+for name, make in [("circuit", circuit), ("hex", hexgrid), ("synthwave", synthwave), ("nebula", nebula)]:
     make().save(OUT.format(name), "WEBP", quality=82, method=6)
     print(name)

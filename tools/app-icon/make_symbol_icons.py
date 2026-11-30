@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Additional terms (GPL-3.0 section 7): the copyright line and author attribution must be kept unchanged,
 # see licenses/MECHANICAL_GAMING_TERMS.md. Mechanical Gaming keyboard style by Rananjaya Bandara (Ranger Apps).
-"""Makes the app icons without letters (Dragon, RGB keys, Bolt), all original drawings.
+"""Makes the app icons without letters (RGB keys, Bolt), all original drawings.
+
+The Dragon icon is made from the dragon emblem artwork by make_dragon_emblem.py.
 
 Run from the repository root: python3 tools/app-icon/make_symbol_icons.py [preview dir]
 With a preview dir, SVG files of the icons are written there too.
@@ -29,26 +31,6 @@ SQUARE = "M0,0H108V108H0Z"
 
 # shapes: (path data, fill, fill alpha); fill is a colour or ("linear", x1, y1, x2, y2, colours) / ("radial", cx, cy, r, colours)
 # strokes: add ("stroke", width, alpha) as 4th item
-def dragon():
-    """a dragon facing left: swept-back horns, a flame mane, and the neck curving into an S with a hooked tail"""
-    body = ("M30,48 C33,43 40,40 47,38 L51,34 L52,19 L57,32 L63,16 L62,32 "
-            "C67,31 71,30 75,27 C79,24 84,24 87,21 C86,27 81,31 77,34 C82,34 87,35 90,33 C89,39 84,43 80,45 "
-            "C84,46 88,48 91,47 C89,54 84,57 80,58 C83,61 86,65 87,70 C83,69 80,68 77,67 "
-            "C77,76 68,85 55,87 C65,89 77,86 86,78 C84,85 76,92 64,92 C52,92 42,87 40,80 "
-            "C38,72 46,66 56,62 C62,59 63,55 58,54 C54,53 50,56 46,56 C42,56 38,55 35,53 L41,51 L33,51 Z")
-    # the far side of the body, darker, seen through the S curve
-    shade = ("M77,67 C77,76 68,85 55,87 C65,89 77,86 86,78 C84,85 76,92 64,92 C52,92 42,87 40,80 "
-             "C38,72 46,66 56,62 C60,66 56,72 52,76 C58,79 70,76 77,67 Z")
-    background = [(SQUARE, "#FF0B0507", None), (SQUARE, ("radial", 56, 54, 54, ["#FF5A1208", "#FF0B0507"]), None)]
-    foreground = [
-        (body, ("linear", 32, 20, 84, 90, ["#FFFF7A45", "#FFF0402A", "#FFC4201A"]), None),
-        (shade, "#FF7E0F0B", "0.45"),
-        (poly((44, 43), (51, 40.5), (48.5, 44.2)), "#FFFFF1D6", None),  # eye
-        (poly((33, 47), (35.5, 46.2), (34.6, 48.3)), "#FF5A0A06", None),  # nostril
-    ]
-    return background, foreground
-
-
 def rgb_keys():
     background = [(SQUARE, "#FF07080C", None)]
     glow, base, top = [], [], []
@@ -76,7 +58,7 @@ def bolt():
     return background, foreground
 
 
-ICONS = {"dragon": ("Dragon", dragon, 0.84), "rgb_keys": ("RGB keys", rgb_keys, 1.0), "bolt": ("Bolt", bolt, 0.9)}
+ICONS = {"rgb_keys": ("RGB keys", rgb_keys, 1.0), "bolt": ("Bolt", bolt, 0.9)}
 
 
 def android_fill(fill, attr):
