@@ -69,6 +69,37 @@ class MechanicalLightingTest {
         }
     }
 
+    @Test fun starlightRainAndCometMoveOverTheKeyboard() {
+        for (mode in listOf(Mode.STARLIGHT, Mode.RAIN, Mode.COMET)) {
+            val light = lighting(mode)
+            assertTrue(light.needsFrames(0), "$mode")
+            assertTrue(mode in MechanicalLighting.ANIMATED_MODES, "$mode")
+            // over a few seconds, a key is sometimes bright and sometimes dim, and never fully dark
+            val strengths = (0 until 200).map { Color.alpha(light.lightAt(300f, 150f, width, height, it * 25L, false)) }
+            assertTrue(strengths.max() > 200, "$mode bright")
+            assertTrue(strengths.min() in 1..40, "$mode dim")
+        }
+    }
+
+    @Test fun starlightKeysTwinkleOnTheirOwn() {
+        val light = lighting(Mode.STARLIGHT)
+        val keys = (0 until 10).map { it * 100f + 50f }
+        // at one moment, some keys are lit and others are not
+        val strengths = keys.map { Color.alpha(light.lightAt(it, 100f, width, height, 5000, false)) }.toSet()
+        assertTrue(strengths.size > 2)
+    }
+
+    @Test fun dashRunsAlongTheRowOfThePressedKey() {
+        val light = lighting(Mode.DASH)
+        light.onKeyPressed(100f, 200f, 0)
+        assertTrue(light.needsFrames(100))
+        fun strength(x: Float, y: Float, time: Long) = Color.alpha(light.lightAt(x, y, width, height, time, false))
+        // the light reaches a key further along the row later
+        assertTrue(strength(150f, 200f, 50) > strength(400f, 200f, 50))
+        assertTrue(strength(350f, 200f, 450) > strength(150f, 200f, 450))
+        assertEquals(0, strength(350f, 100f, 450)) // other rows stay dark
+    }
+
     @Test fun lightWaveMovesBrightnessButKeepsColours() {
         val light = lighting(Mode.LIGHT_WAVE)
         assertTrue(light.needsFrames(0))

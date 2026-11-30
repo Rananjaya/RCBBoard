@@ -752,6 +752,10 @@ New dictionary:
     <string name="mechanical_lighting_cycle" tools:keep="@string/mechanical_lighting_cycle">Colour cycle</string>
     <string name="mechanical_lighting_reactive" tools:keep="@string/mechanical_lighting_reactive">Reactive</string>
     <string name="mechanical_lighting_ripple" tools:keep="@string/mechanical_lighting_ripple">Ripple</string>
+    <string name="mechanical_lighting_starlight" tools:keep="@string/mechanical_lighting_starlight">Starlight</string>
+    <string name="mechanical_lighting_rain" tools:keep="@string/mechanical_lighting_rain">Rain</string>
+    <string name="mechanical_lighting_comet" tools:keep="@string/mechanical_lighting_comet">Comet</string>
+    <string name="mechanical_lighting_dash" tools:keep="@string/mechanical_lighting_dash">Dash</string>
     <string name="mechanical_lighting_off" tools:keep="@string/mechanical_lighting_off">Off</string>
     <!-- Mechanical style: colour preset of the RGB lighting -->
     <string name="mechanical_rgb">Colour preset</string>
