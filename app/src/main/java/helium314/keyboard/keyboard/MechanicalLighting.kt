@@ -45,6 +45,8 @@ class MechanicalLighting(
     private val waveDirection: WaveDirection = WaveDirection.LEFT_TO_RIGHT,
     /** display density, for the distances of the reactive and ripple effects */
     density: Float = 1f,
+    /** RGB line and lit dividers in the header (toolbar and suggestion strip) */
+    val headerLight: Boolean = true,
 ) {
     enum class Mode(val prefValue: String) {
         STATIC("static"), RAINBOW("rainbow"), RAINBOW_WAVE("wave"), LIGHT_WAVE("light_wave"), BREATHING("breathing"),
@@ -182,6 +184,7 @@ class MechanicalLighting(
                 prefs.getBoolean(Settings.PREF_MECHANICAL_RGB_LETTERING, Defaults.PREF_MECHANICAL_RGB_LETTERING),
                 WaveDirection.fromPref(prefs.getString(Settings.PREF_MECHANICAL_WAVE_DIRECTION, Defaults.PREF_MECHANICAL_WAVE_DIRECTION)),
                 context.resources.displayMetrics.density,
+                prefs.getBoolean(Settings.PREF_MECHANICAL_HEADER_LIGHT, Defaults.PREF_MECHANICAL_HEADER_LIGHT),
             )
         }
 

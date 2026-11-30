@@ -137,6 +137,7 @@ class MechanicalStrip(private val strip: View) : KeyboardView.MechanicalFrameLis
             val b = bounds
             canvas.drawColor(keycaps.background)
             val lighting = lighting ?: return
+            if (!lighting.headerLight) return
             val keyboard = keyboard ?: return
             val width = keyboard.width.toFloat()
             val height = keyboard.height.toFloat()

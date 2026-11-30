@@ -136,6 +136,7 @@ class MechanicalLightingTest {
         assertEquals(MechanicalKeycaps.LIGHT, MechanicalKeycaps.current(context))
         // lettering: RGB tinted by default, plain legend colour without light
         assertTrue(Defaults.PREF_MECHANICAL_RGB_LETTERING)
+        assertTrue(Defaults.PREF_MECHANICAL_HEADER_LIGHT) // header light on by default
         assertEquals(MechanicalKeycaps.DARK.legend, MechanicalKeycaps.DARK.legendColor(0))
         assertNotEquals(MechanicalKeycaps.DARK.legend, MechanicalKeycaps.DARK.legendColor(Color.RED))
     }
