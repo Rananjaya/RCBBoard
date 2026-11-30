@@ -13,7 +13,7 @@ RCBBoard's icon is a keyboard key showing the Sinhala letter **අ** with the La
 | `res/mipmap-anydpi/ic_launcher.xml`, `ic_launcher_round.xml` | Android 7.0–7.1 (no adaptive icons) |
 | `res/drawable/ic_launcher_rcb_full.xml`, `ic_launcher_rcb_full_round.xml` | The whole icon in one drawable: for Android 7.0–7.1 and in the app (main menu title) |
 
-All of them are vector drawables, so there are no PNG files per screen density. The previous raster icon (`mipmap-*dpi/ic_launcher*.png`, `drawable-nodpi/ic_brand_mark.png`) was removed. The screenshot `docs/images/rcbboard-icon.png` in the README still shows the old icon.
+All of them are vector drawables, so there are no PNG files per screen density. The previous raster icon (`mipmap-*dpi/ic_launcher*.png`, `drawable-nodpi/ic_brand_mark.png`) was removed. The README shows the icons as `docs/images/rcbboard-icon.png`, `dragon-icon.png` and `app-icons.png`.
 
 ## Icons the user can choose
 

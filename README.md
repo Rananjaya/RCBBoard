@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/rcbboard-icon.png" width="112" alt="RCBBoard app icon">
+<img src="docs/images/rcbboard-icon.png" width="112" alt="RCBBoard app icon">&nbsp;&nbsp;&nbsp;<img src="docs/images/dragon-icon.png" width="112" alt="RCBBoard Dragon app icon">
 
 # RCBBoard
 
@@ -44,6 +44,9 @@ RCBBoard is a personal project by [Rananjaya](https://github.com/Rananjaya), mad
 - **Keyboard styles**: Material, Holo, Rounded, **Fret** (inspired by BlackBerry 10 keyboards) and **[Mechanical Gaming](#mechanical-gaming-style)** with RGB lighting.
 - **Themes**: colours and a background image; follows the system day/night setting on Android 10+ (and some versions of Android 9) and dynamic colours on Android 12+.
 - **App icon**: choose Classic, Gaming, Neon, Dragon, RGB keys or Bolt in *Settings → Appearance → App icon*.
+
+  <img src="docs/images/app-icons.png" width="540" alt="The six app icons: Classic, Gaming, Neon, Dragon, RGB keys and Bolt">
+
 - **Custom layouts**: edit the main keyboard [layouts](layouts.md) (when *use system languages* is turned off) and special layouts such as symbols, numbers and the functional keys.
 - **Clipboard history**, one-handed mode, split keyboard and a number pad.
 - **Backup and restore** of settings and learned words / history.
@@ -167,7 +170,7 @@ RCBBoard is licensed under GNU General Public License v3.0. It is a fork of Heli
 See repo's [LICENSE](LICENSE) file.
 
 Since the app is based on Apache 2.0 licensed AOSP Keyboard, an [Apache 2.0](LICENSE-Apache-2.0) license file is provided.
-The original HeliBoard icon is licensed under [Creative Commons BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). A [license file](LICENSE-CC-BY-SA-4.0) is also included. RCBBoard uses its own launcher icon.
+The original HeliBoard icon is licensed under [Creative Commons BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). A [license file](LICENSE-CC-BY-SA-4.0) is also included. RCBBoard uses its own launcher icons; the Dragon icon and the dragon emblem are by Rananjaya Bandara (Ranger Apps).
 
 ## Credits
 
