@@ -11,6 +11,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import helium314.keyboard.settings.AppIcon
+import helium314.keyboard.keyboard.MechanicalBackground
 import helium314.keyboard.settings.preferences.MechanicalPreview
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -75,6 +77,7 @@ fun AppearanceScreen(
     // Mechanical also has fixed colours and draws its own keycaps (with gaps, so the key gap setting stays)
     val mechanical = style == KeyboardTheme.STYLE_MECHANICAL
     val lighting = MechanicalLighting.Mode.fromPref(prefs.getString(Settings.PREF_MECHANICAL_LIGHTING, Defaults.PREF_MECHANICAL_LIGHTING))
+    val ownBackground = MechanicalBackground.fromPref(prefs.getString(Settings.PREF_MECHANICAL_BACKGROUND, Defaults.PREF_MECHANICAL_BACKGROUND)) == MechanicalBackground.CUSTOM
     val rcbClassic = style == KeyboardTheme.STYLE_RCB_CLASSIC || mechanical
     val items = listOf(
         R.string.settings_screen_theme,
@@ -82,6 +85,9 @@ fun AppearanceScreen(
         if (rcbClassic && !mechanical && RcbFeatures.FRET_PREDICTIONS_ENABLED) Settings.PREF_FRET_PREDICTIONS else null,
         if (mechanical) SettingsWithoutKey.MECHANICAL_PREVIEW else null,
         if (mechanical) Settings.PREF_MECHANICAL_KEYCAPS else null,
+        if (mechanical) Settings.PREF_MECHANICAL_BACKGROUND else null,
+        if (mechanical && ownBackground) SettingsWithoutKey.BACKGROUND_IMAGE else null,
+        if (mechanical && ownBackground) SettingsWithoutKey.BACKGROUND_IMAGE_LANDSCAPE else null,
         if (mechanical) Settings.PREF_MECHANICAL_LIGHTING else null,
         if (mechanical && lighting != MechanicalLighting.Mode.STATIC && lighting != MechanicalLighting.Mode.OFF)
             Settings.PREF_MECHANICAL_RGB else null,
@@ -104,6 +110,7 @@ fun AppearanceScreen(
         if (!rcbClassic) Settings.PREF_THEME_COLORS else null,
         if (dayNightMode && !rcbClassic) Settings.PREF_THEME_COLORS_NIGHT else null,
         Settings.PREF_NAVBAR_COLOR,
+        Settings.PREF_APP_ICON,
         if (!rcbClassic) SettingsWithoutKey.BACKGROUND_IMAGE else null,
         if (!rcbClassic) SettingsWithoutKey.BACKGROUND_IMAGE_LANDSCAPE else null,
         R.string.settings_category_miscellaneous,
@@ -255,6 +262,16 @@ fun createAppearanceSettings(context: Context) = listOf(
     },
     Setting(context, Settings.PREF_MECHANICAL_KEYPRESS_ANIMATION, R.string.mechanical_keypress_animation) {
         SwitchPreference(it, Defaults.PREF_MECHANICAL_KEYPRESS_ANIMATION) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_MECHANICAL_BACKGROUND, R.string.mechanical_background) { setting ->
+        val ctx = LocalContext.current
+        val items = MechanicalBackground.entries.map { it.prefValue.getStringResourceOrName("mechanical_background_", ctx) to it.prefValue }
+        ListPreference(setting, items, Defaults.PREF_MECHANICAL_BACKGROUND) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_APP_ICON, R.string.app_icon, R.string.app_icon_summary) { setting ->
+        val ctx = LocalContext.current
+        val items = AppIcon.entries.map { it.prefValue.getStringResourceOrName("app_icon_", ctx) to it.prefValue }
+        ListPreference(setting, items, Defaults.PREF_APP_ICON) { AppIcon.apply(ctx) }
     },
     Setting(context, Settings.PREF_MECHANICAL_HEADER_LIGHT, R.string.mechanical_header_light, R.string.mechanical_header_light_summary) {
         SwitchPreference(it, Defaults.PREF_MECHANICAL_HEADER_LIGHT) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 Rananjaya Bandara (Ranger Apps)
+    SPDX-License-Identifier: GPL-3.0-only
+    Additional terms (GPL-3.0 section 7): see licenses/MECHANICAL_GAMING_TERMS.md.
+    RCBBoard Dragon app icon: the dragon emblem by Rananjaya Bandara (Ranger Apps), made by
+    tools/app-icon/make_dragon_emblem.py, inset so the ring fits the visible part of adaptive icons.
+-->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_launcher_dragon_art"
+    android:inset="12%" />

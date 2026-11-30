@@ -55,12 +55,75 @@ SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
                 android:theme="@style/platformActivityTheme"
                 android:icon="@mipmap/ic_launcher"
                 android:windowSoftInputMode="adjustResize"
+                android:exported="true" />
+
+        <!-- RCBBoard: launcher entries, one per app icon the user can choose (AppIcon.kt); only the chosen one is enabled -->
+        <activity-alias android:name="helium314.keyboard.settings.AppIconClassic"
+                android:targetActivity="helium314.keyboard.settings.SettingsActivity"
+                android:icon="@mipmap/ic_launcher"
+                android:roundIcon="@mipmap/ic_launcher_round"
+                android:enabled="true"
                 android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias android:name="helium314.keyboard.settings.AppIconGaming"
+                android:targetActivity="helium314.keyboard.settings.SettingsActivity"
+                android:icon="@mipmap/ic_launcher_gaming"
+                android:roundIcon="@mipmap/ic_launcher_gaming"
+                android:enabled="false"
+                android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="helium314.keyboard.settings.AppIconNeon"
+                android:targetActivity="helium314.keyboard.settings.SettingsActivity"
+                android:icon="@mipmap/ic_launcher_neon"
+                android:roundIcon="@mipmap/ic_launcher_neon"
+                android:enabled="false"
+                android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="helium314.keyboard.settings.AppIconDragon"
+                android:targetActivity="helium314.keyboard.settings.SettingsActivity"
+                android:icon="@mipmap/ic_launcher_dragon"
+                android:roundIcon="@mipmap/ic_launcher_dragon"
+                android:enabled="false"
+                android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="helium314.keyboard.settings.AppIconRgbKeys"
+                android:targetActivity="helium314.keyboard.settings.SettingsActivity"
+                android:icon="@mipmap/ic_launcher_rgb_keys"
+                android:roundIcon="@mipmap/ic_launcher_rgb_keys"
+                android:enabled="false"
+                android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="helium314.keyboard.settings.AppIconBolt"
+                android:targetActivity="helium314.keyboard.settings.SettingsActivity"
+                android:icon="@mipmap/ic_launcher_bolt"
+                android:roundIcon="@mipmap/ic_launcher_bolt"
+                android:enabled="false"
+                android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- separate activity that's used internally, only necessary in case the launcher icon is disabled on Android < 10 -->
         <activity android:name="helium314.keyboard.settings.SettingsActivity2"

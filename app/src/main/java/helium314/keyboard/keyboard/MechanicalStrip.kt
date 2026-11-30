@@ -18,6 +18,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.core.graphics.ColorUtils
+import helium314.keyboard.latin.settings.Settings
 
 /**
  * RCBBoard: the toolbar and suggestion strip of the Mechanical style, drawn like the header of a gaming keyboard.
@@ -31,6 +32,7 @@ class MechanicalStrip(private val strip: View) : KeyboardView.MechanicalFrameLis
     private val keycaps = MechanicalKeycaps.current(strip.context)
     private val density = strip.resources.displayMetrics.density
     private val header = HeaderDrawable()
+    private val backgroundImage = Settings.getValues().mColors.hasBackgroundImage
     /** lit views with the light they show */
     private class Lit(val view: View, var light: Int = 0)
     private val lit = ArrayList<Lit>()
@@ -135,7 +137,7 @@ class MechanicalStrip(private val strip: View) : KeyboardView.MechanicalFrameLis
 
         override fun draw(canvas: Canvas) {
             val b = bounds
-            canvas.drawColor(keycaps.background)
+            if (!backgroundImage) canvas.drawColor(keycaps.background) // otherwise the keyboard's image shows through
             val lighting = lighting ?: return
             if (!lighting.headerLight) return
             val keyboard = keyboard ?: return

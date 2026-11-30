@@ -71,6 +71,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_MECHANICAL_KEYPRESS_LIGHT = "mechanical_keypress_light";
     public static final String PREF_MECHANICAL_RGB_LETTERING = "mechanical_rgb_lettering";
     public static final String PREF_MECHANICAL_HEADER_LIGHT = "mechanical_header_light";
+    public static final String PREF_MECHANICAL_BACKGROUND = "mechanical_background";
     public static final String PREF_MECHANICAL_KEYCAPS = "mechanical_keycaps";
     public static final String PREF_MECHANICAL_SOUND = "mechanical_sound";
     public static final String PREF_ICON_STYLE = "icon_style";
@@ -161,6 +162,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_GESTURE_FAST_TYPING_COOLDOWN = "gesture_fast_typing_cooldown";
     public static final String PREF_GESTURE_TRAIL_FADEOUT_DURATION = "gesture_trail_fadeout_duration";
     public static final String PREF_SHOW_SETUP_WIZARD_ICON = "show_setup_wizard_icon";
+    public static final String PREF_APP_ICON = "app_icon";
     public static final String PREF_USE_CONTACTS = "use_contacts";
     public static final String PREF_USE_APPS = "use_apps";
     public static final String PREFS_LONG_PRESS_SYMBOLS_FOR_NUMPAD = "long_press_symbols_for_numpad";

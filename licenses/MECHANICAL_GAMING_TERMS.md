@@ -30,6 +30,12 @@ Everything else is as stated in the GPL-3.0 (`GPL-3.0.txt`).
 - `app/src/main/java/helium314/keyboard/keyboard/MechanicalStrip.kt`
 - `app/src/main/java/helium314/keyboard/keyboard/MechanicalRgb.kt`
 - `app/src/main/java/helium314/keyboard/latin/MechanicalSound.kt`
+- `app/src/main/java/helium314/keyboard/settings/AppIcon.kt`
+- `app/src/main/java/helium314/keyboard/keyboard/MechanicalBackground.kt`
+- `tools/keyboard-backgrounds/make_backgrounds.py` and the backgrounds it makes: `app/src/main/res/drawable-nodpi/mechanical_bg_*.webp`
+- `tools/app-icon/make_gaming_icons.py`, `tools/app-icon/make_symbol_icons.py`
+- the Gaming, Neon, Dragon, RGB keys and Bolt app icons: `app/src/main/res/drawable/ic_launcher_{gaming,neon,dragon,rgb_keys,bolt}_*.xml`
+- the dragon emblem artwork, (c) 2026 Rananjaya Bandara (Ranger Apps): `app/src/main/res/drawable-nodpi/ic_launcher_dragon_art.webp`, `app/src/main/res/drawable-nodpi/mechanical_bg_dragon.webp`, made by `tools/app-icon/make_dragon_emblem.py`
 - `app/src/main/java/helium314/keyboard/settings/preferences/MechanicalPreview.kt`
 - `app/src/main/res/drawable/ic_toolbar_rgb_light.xml`, `app/src/main/res/drawable/ic_toolbar_rgb_pattern.xml`
 - `app/src/main/res/drawable-nodpi/style_preview_mechanical.webp`

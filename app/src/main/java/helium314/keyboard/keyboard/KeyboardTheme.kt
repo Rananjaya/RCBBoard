@@ -154,13 +154,13 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                 return RcbClassicColors(context)
             if (themeStyle == STYLE_MECHANICAL)
                 return mechanicalColors(MechanicalRgb.fromPref(prefs.getString(Settings.PREF_MECHANICAL_RGB, Defaults.PREF_MECHANICAL_RGB)).colorAt(1f),
-                    MechanicalKeycaps.current(context))
+                    MechanicalKeycaps.current(context), MechanicalBackground.current(context).drawable(context, isNight))
 
             return getThemeColors(themeName!!, themeStyle!!, context, prefs, isNight)
         }
 
         /** Mechanical style: colours of the [MechanicalKeycaps] (AMOLED black or light); the accent (gesture trail) follows the preset */
-        fun mechanicalColors(accent: Int, caps: MechanicalKeycaps): Colors = DefaultColors(
+        fun mechanicalColors(accent: Int, caps: MechanicalKeycaps, background: Drawable? = null): Colors = DefaultColors(
             themeStyle = STYLE_MECHANICAL,
             hasKeyBorders = true,
             accent = accent,
@@ -171,6 +171,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             keyText = caps.legend,
             keyHintText = caps.hint,
             suggestionText = if (caps == MechanicalKeycaps.DARK) 0xFFE8E9EC.toInt() else caps.legend,
+            keyboardBackground = background,
         )
 
         private fun getThemeColors(themeName: String, themeStyle: String, context: Context, prefs: SharedPreferences, isNight: Boolean): Colors {
