@@ -752,6 +752,10 @@ New dictionary:
     <string name="mechanical_lighting_cycle" tools:keep="@string/mechanical_lighting_cycle">Colour cycle</string>
     <string name="mechanical_lighting_reactive" tools:keep="@string/mechanical_lighting_reactive">Reactive</string>
     <string name="mechanical_lighting_ripple" tools:keep="@string/mechanical_lighting_ripple">Ripple</string>
+    <string name="mechanical_lighting_starlight" tools:keep="@string/mechanical_lighting_starlight">Starlight</string>
+    <string name="mechanical_lighting_rain" tools:keep="@string/mechanical_lighting_rain">Rain</string>
+    <string name="mechanical_lighting_comet" tools:keep="@string/mechanical_lighting_comet">Comet</string>
+    <string name="mechanical_lighting_dash" tools:keep="@string/mechanical_lighting_dash">Dash</string>
     <string name="mechanical_lighting_off" tools:keep="@string/mechanical_lighting_off">Off</string>
     <!-- Mechanical style: colour preset of the RGB lighting -->
     <string name="mechanical_rgb">Colour preset</string>
@@ -767,6 +771,8 @@ New dictionary:
     <string name="mechanical_speed">Animation speed</string>
     <!-- Mechanical style: letters lit in the colour of the light under them instead of white -->
     <string name="mechanical_rgb_lettering">RGB lettering</string>
+    <string name="mechanical_header_light">Header light</string>
+    <string name="mechanical_header_light_summary">RGB line under the toolbar and suggestions</string>
     <!-- Mechanical style: where the rainbow wave and light wave move to -->
     <string name="mechanical_wave_direction">Wave direction</string>
     <string name="mechanical_wave_ltr" tools:keep="@string/mechanical_wave_ltr">Left to right</string>

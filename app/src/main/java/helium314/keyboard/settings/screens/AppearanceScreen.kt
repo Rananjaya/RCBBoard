@@ -92,6 +92,7 @@ fun AppearanceScreen(
             Settings.PREF_MECHANICAL_WAVE_DIRECTION else null,
         if (mechanical && lighting != MechanicalLighting.Mode.OFF) Settings.PREF_MECHANICAL_KEYPRESS_LIGHT else null,
         if (mechanical && lighting != MechanicalLighting.Mode.OFF) Settings.PREF_MECHANICAL_RGB_LETTERING else null,
+        if (mechanical && lighting != MechanicalLighting.Mode.OFF) Settings.PREF_MECHANICAL_HEADER_LIGHT else null,
         if (mechanical) Settings.PREF_MECHANICAL_KEYPRESS_ANIMATION else null,
         if (mechanical) Settings.PREF_MECHANICAL_SOUND else null,
         Settings.PREF_ICON_STYLE,
@@ -254,6 +255,9 @@ fun createAppearanceSettings(context: Context) = listOf(
     },
     Setting(context, Settings.PREF_MECHANICAL_KEYPRESS_ANIMATION, R.string.mechanical_keypress_animation) {
         SwitchPreference(it, Defaults.PREF_MECHANICAL_KEYPRESS_ANIMATION) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_MECHANICAL_HEADER_LIGHT, R.string.mechanical_header_light, R.string.mechanical_header_light_summary) {
+        SwitchPreference(it, Defaults.PREF_MECHANICAL_HEADER_LIGHT) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
     Setting(context, Settings.PREF_MECHANICAL_KEYPRESS_LIGHT, R.string.mechanical_keypress_light) {
         SwitchPreference(it, Defaults.PREF_MECHANICAL_KEYPRESS_LIGHT) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }

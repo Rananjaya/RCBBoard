@@ -8,7 +8,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.PorterDuff
 import android.graphics.Rect
@@ -23,7 +22,7 @@ import androidx.core.graphics.ColorUtils
 /**
  * RCBBoard: the toolbar and suggestion strip of the Mechanical style, drawn like the header of a gaming keyboard.
  *
- * The strip is a panel with chamfered corners and a glowing RGB outline. Toolbar icons and suggestions stand on their
+ * The strip is a dark panel with a glowing RGB line along its lower edge. Toolbar icons and suggestions stand on their
  * own (no keycaps), lit in the colour of the light at their place, with thin lit dividers between the icons. There is no animation of its own: the keyboard calls [onMechanicalFrame]
  * whenever it draws, so the strip shows the same light (mode, preset, brightness, speed, key presses) at the same
  * time, as if it were a row of keys above the keyboard.
@@ -40,6 +39,7 @@ class MechanicalStrip(private val strip: View) : KeyboardView.MechanicalFrameLis
     private var now = 0L
     private val location = IntArray(2)
     private val keyboardLocation = IntArray(2)
+    private val visible = Rect()
 
     init {
         strip.background = header
@@ -75,9 +75,10 @@ class MechanicalStrip(private val strip: View) : KeyboardView.MechanicalFrameLis
         for (entry in lit) {
             if (!entry.view.isShown) continue
             update(entry, force)
-            // divider after each icon, unless it ends at the strip's edge
+            // divider after each fully visible icon (not one partly scrolled out), unless it ends near the strip's edge
             val right = viewLeft(entry.view) - stripX + entry.view.width.toFloat()
-            if (entry.view is ImageView && right < strip.width - 1 && header.dividerCount < header.dividers.size)
+            val fullyVisible = entry.view.getLocalVisibleRect(visible) && visible.width() == entry.view.width
+            if (entry.view is ImageView && fullyVisible && right < strip.width - EDGE_DP * density && header.dividerCount < header.dividers.size)
                 header.dividers[header.dividerCount++] = right
         }
         header.invalidateSelf()
@@ -123,52 +124,36 @@ class MechanicalStrip(private val strip: View) : KeyboardView.MechanicalFrameLis
         setGradientCenter(0.5f, 0.5f)
     }
 
-    /** the panel behind toolbar and suggestions: chamfered, with a glowing outline lit by the keyboard's light */
+    /** the panel behind toolbar and suggestions, with a glowing line along its lower edge lit by the keyboard's light */
     private inner class HeaderDrawable : Drawable() {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val frame = Path()
         /** x of the strip in keyboard coordinates */
         var offsetX = 0f
         /** x of the dividers between icons, in strip coordinates */
         val dividers = FloatArray(MAX_DIVIDERS)
         var dividerCount = 0
 
-        override fun onBoundsChange(b: Rect) {
-            val m = FRAME_INSET_DP * density
-            val c = CHAMFER_DP * density
-            val l = b.left + m; val t = b.top + m; val r = b.right - m; val btm = b.bottom - m
-            frame.reset()
-            frame.moveTo(l + c, t); frame.lineTo(r - c, t); frame.lineTo(r, t + c); frame.lineTo(r, btm - c)
-            frame.lineTo(r - c, btm); frame.lineTo(l + c, btm); frame.lineTo(l, btm - c); frame.lineTo(l, t + c)
-            frame.close()
-        }
-
         override fun draw(canvas: Canvas) {
             val b = bounds
             canvas.drawColor(keycaps.background)
             val lighting = lighting ?: return
+            if (!lighting.headerLight) return
             val keyboard = keyboard ?: return
             val width = keyboard.width.toFloat()
             val height = keyboard.height.toFloat()
-            // the outline in short pieces, each in the colour of the light at its place
-            paint.style = Paint.Style.STROKE
+            // the line in short pieces, each in the colour of the light at its place: glow, then the bright core
             val segment = b.width() / SEGMENTS.toFloat()
             for (i in 0 until SEGMENTS) {
                 val left = b.left + i * segment
                 val light = lighting.lightAt(offsetX + left + segment / 2, 0f, width, height, now, false)
                 val strength = Color.alpha(light) / 255f
                 if (strength <= 0f) continue
-                canvas.save()
-                canvas.clipRect(left, b.top.toFloat(), left + segment, b.bottom.toFloat())
-                for (j in OUTLINE_WIDTH_DP.indices) {
-                    paint.strokeWidth = OUTLINE_WIDTH_DP[j] * density
-                    paint.color = ColorUtils.setAlphaComponent(light, (OUTLINE_ALPHA[j] * strength * 255).toInt())
-                    canvas.drawPath(frame, paint)
+                for (j in LINE_HEIGHT_DP.indices) {
+                    paint.color = ColorUtils.setAlphaComponent(light, (LINE_ALPHA[j] * strength * 255).toInt())
+                    canvas.drawRect(left, b.bottom - LINE_HEIGHT_DP[j] * density, left + segment, b.bottom.toFloat(), paint)
                 }
-                canvas.restore()
             }
             // thin lit lines between the icons
-            paint.style = Paint.Style.FILL
             val top = b.top + b.height() * 0.3f
             val bottom = b.bottom - b.height() * 0.3f
             for (i in 0 until dividerCount) {
@@ -188,12 +173,12 @@ class MechanicalStrip(private val strip: View) : KeyboardView.MechanicalFrameLis
     companion object {
         private const val OPAQUE = 0xFF000000.toInt()
         private const val NEON = 1.3f
-        private const val FRAME_INSET_DP = 2.5f
-        private const val CHAMFER_DP = 7f
         private const val SEGMENTS = 36
         private const val MAX_DIVIDERS = 32
-        /** glow, then the bright core of the outline */
-        private val OUTLINE_WIDTH_DP = floatArrayOf(5f, 3f, 1.6f)
-        private val OUTLINE_ALPHA = floatArrayOf(0.15f, 0.35f, 1f)
+        /** no divider after an icon ending this close to the strip's right edge */
+        private const val EDGE_DP = 12f
+        /** glow rising from the lower edge, then the bright core of the line */
+        private val LINE_HEIGHT_DP = floatArrayOf(6f, 3.5f, 1.6f)
+        private val LINE_ALPHA = floatArrayOf(0.12f, 0.25f, 1f)
     }
 }
