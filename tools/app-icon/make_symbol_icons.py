@@ -30,27 +30,21 @@ SQUARE = "M0,0H108V108H0Z"
 # shapes: (path data, fill, fill alpha); fill is a colour or ("linear", x1, y1, x2, y2, colours) / ("radial", cx, cy, r, colours)
 # strokes: add ("stroke", width, alpha) as 4th item
 def dragon():
-    """an angular dragon head in profile: swept-back horns, open jaws with fangs and a glowing eye"""
-    head = poly((28, 86), (25, 68), (30, 54), (38, 45), (58, 36), (66, 29), (70, 40), (84, 46), (91, 52), (88, 56),
-                (66, 58), (66, 60), (85, 64), (79, 72), (62, 72), (50, 78), (48, 86))
-    horn = ("linear", 12, 30, 50, 42, ["#FFFFE08A", "#FFFF9A1A"])
-    background = [(SQUARE, "#FF0B0507", None), (SQUARE, ("radial", 56, 54, 54, ["#FF6A1408", "#FF0B0507"]), None)]
+    """a dragon facing left: swept-back horns, a flame mane, and the neck curving into an S with a hooked tail"""
+    body = ("M30,48 C33,43 40,40 47,38 L51,34 L52,19 L57,32 L63,16 L62,32 "
+            "C67,31 71,30 75,27 C79,24 84,24 87,21 C86,27 81,31 77,34 C82,34 87,35 90,33 C89,39 84,43 80,45 "
+            "C84,46 88,48 91,47 C89,54 84,57 80,58 C83,61 86,65 87,70 C83,69 80,68 77,67 "
+            "C77,76 68,85 55,87 C65,89 77,86 86,78 C84,85 76,92 64,92 C52,92 42,87 40,80 "
+            "C38,72 46,66 56,62 C62,59 63,55 58,54 C54,53 50,56 46,56 C42,56 38,55 35,53 L41,51 L33,51 Z")
+    # the far side of the body, darker, seen through the S curve
+    shade = ("M77,67 C77,76 68,85 55,87 C65,89 77,86 86,78 C84,85 76,92 64,92 C52,92 42,87 40,80 "
+             "C38,72 46,66 56,62 C60,66 56,72 52,76 C58,79 70,76 77,67 Z")
+    background = [(SQUARE, "#FF0B0507", None), (SQUARE, ("radial", 56, 54, 54, ["#FF5A1208", "#FF0B0507"]), None)]
     foreground = [
-        (poly((36, 49), (10, 33), (44, 42)), horn, None),  # horns, behind the head
-        (poly((45, 41), (26, 15), (55, 37)), horn, None),
-        (poly((26, 70), (13, 67), (27, 63)), ("linear", 13, 0, 28, 0, FIRE[:2]), None),  # neck spikes
-        (poly((27, 80), (15, 82), (28, 75)), ("linear", 15, 0, 28, 0, FIRE[:2]), None),
-        (poly((44, 68), (33, 79), (50, 74)), ("linear", 33, 0, 50, 0, FIRE[:2]), None),  # cheek frill
-        (head, ("linear", 28, 86, 88, 36, FIRE), None),
-        (poly((38, 45), (58, 36), (70, 40), (60, 50), (44, 54)), "#FFFFE9A8", "0.28"),  # lit forehead facet
-        (poly((70, 40), (84, 46), (91, 52), (72, 50)), "#FFFFE9A8", "0.4"),  # lit snout facet
-        (poly((62, 72), (79, 72), (85, 64), (66, 60), (50, 78), (48, 86), (40, 86), (44, 70)), "#FF7A0C06", "0.5"),  # jaw shade
-        (poly((66, 58), (88, 56), (85, 64), (66, 60)), "#FF2A0503", None),  # open mouth
-        (poly((82, 56.5), (80.5, 61.5), (78.5, 56.8)), "#FFFFF6E0", None),  # fangs
-        (poly((74, 57.2), (72.6, 61), (71, 57.4)), "#FFFFF6E0", None),
-        (poly((78, 63.6), (79.6, 59.6), (81.4, 64)), "#FFFFF6E0", None),
-        (poly((56, 45), (68, 41.5), (63, 47.5)), "#FFFFF6C8", None),  # eye
-        (poly((86.5, 49.5), (89, 50.5), (87, 51.6)), "#FF2A0503", None),  # nostril
+        (body, ("linear", 32, 20, 84, 90, ["#FFFF7A45", "#FFF0402A", "#FFC4201A"]), None),
+        (shade, "#FF7E0F0B", "0.45"),
+        (poly((44, 43), (51, 40.5), (48.5, 44.2)), "#FFFFF1D6", None),  # eye
+        (poly((33, 47), (35.5, 46.2), (34.6, 48.3)), "#FF5A0A06", None),  # nostril
     ]
     return background, foreground
 
@@ -82,7 +76,7 @@ def bolt():
     return background, foreground
 
 
-ICONS = {"dragon": ("Dragon", dragon, 0.82), "rgb_keys": ("RGB keys", rgb_keys, 1.0), "bolt": ("Bolt", bolt, 0.9)}
+ICONS = {"dragon": ("Dragon", dragon, 0.84), "rgb_keys": ("RGB keys", rgb_keys, 1.0), "bolt": ("Bolt", bolt, 0.9)}
 
 
 def android_fill(fill, attr):
