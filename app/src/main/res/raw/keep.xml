@@ -8,4 +8,4 @@
     SPDX-License-Identifier: GPL-3.0-only
 -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@string/style_name_*,@string/theme_name_*,@string/layout_*,@string/toolbar_mode_*,@string/popup_keys_*,@string/label_*,@string/mechanical_lighting_*,@string/mechanical_rgb_*,@string/mechanical_wave_*,@string/app_icon_*" />
+    tools:keep="@string/style_name_*,@string/theme_name_*,@string/layout_*,@string/toolbar_mode_*,@string/popup_keys_*,@string/label_*,@string/mechanical_lighting_*,@string/mechanical_rgb_*,@string/mechanical_wave_*,@string/app_icon_*,@string/mechanical_background_*" />
