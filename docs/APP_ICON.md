@@ -15,6 +15,18 @@ RCBBoard's icon is a keyboard key showing the Sinhala letter **අ** with the La
 
 All of them are vector drawables, so there are no PNG files per screen density. The previous raster icon (`mipmap-*dpi/ic_launcher*.png`, `drawable-nodpi/ic_brand_mark.png`) was removed. The screenshot `docs/images/rcbboard-icon.png` in the README still shows the old icon.
 
+## Icons the user can choose
+
+Settings → Appearance → App icon switches the launcher icon (`AppIcon.kt`). Each icon is an `activity-alias` of `SettingsActivity` in the manifest, and only the chosen one is enabled. Opening the settings from the keyboard doesn't depend on it, because that uses `SettingsActivity2`.
+
+| Icon | Files | Made by |
+| --- | --- | --- |
+| Classic | `ic_launcher_rcb_*` | `make_icon.py` |
+| Gaming, Neon (keycap with the letters) | `ic_launcher_gaming_*`, `ic_launcher_neon_*` | `make_gaming_icons.py`, from the classic icon's shapes |
+| Dragon, RGB keys, Bolt (no letters) | `ic_launcher_dragon_*`, `ic_launcher_rgb_keys_*`, `ic_launcher_bolt_*` | `make_symbol_icons.py` (original drawings) |
+
+The icons without letters have no monochrome layer, so themed icons (Android 13+) show them in colour. The launcher may take a few seconds to show a new icon, and some launchers remove a home screen shortcut of the previous icon.
+
 ## How it is made
 
 Vector drawables can't contain text, so the letters are outlines from **Noto Sans Sinhala** and **Noto Sans** (bold), © The Noto Project Authors, licensed under the SIL Open Font License 1.1 (see `licenses/THIRD_PARTY_NOTICES.md`). No font file is included in the app.

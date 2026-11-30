@@ -30,6 +30,9 @@ Everything else is as stated in the GPL-3.0 (`GPL-3.0.txt`).
 - `app/src/main/java/helium314/keyboard/keyboard/MechanicalStrip.kt`
 - `app/src/main/java/helium314/keyboard/keyboard/MechanicalRgb.kt`
 - `app/src/main/java/helium314/keyboard/latin/MechanicalSound.kt`
+- `app/src/main/java/helium314/keyboard/settings/AppIcon.kt`
+- `tools/app-icon/make_gaming_icons.py`, `tools/app-icon/make_symbol_icons.py`
+- the Gaming, Neon, Dragon, RGB keys and Bolt app icons: `app/src/main/res/drawable/ic_launcher_{gaming,neon,dragon,rgb_keys,bolt}_*.xml`
 - `app/src/main/java/helium314/keyboard/settings/preferences/MechanicalPreview.kt`
 - `app/src/main/res/drawable/ic_toolbar_rgb_light.xml`, `app/src/main/res/drawable/ic_toolbar_rgb_pattern.xml`
 - `app/src/main/res/drawable-nodpi/style_preview_mechanical.webp`

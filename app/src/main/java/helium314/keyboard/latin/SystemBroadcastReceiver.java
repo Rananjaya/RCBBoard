@@ -8,22 +8,17 @@ package helium314.keyboard.latin;
 
 import android.app.ActivityManager;
 import android.content.BroadcastReceiver;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
-import android.os.Build;
 import android.os.Process;
 
-import helium314.keyboard.latin.utils.KtxKt;
 import helium314.keyboard.latin.utils.Log;
 import android.view.inputmethod.InputMethodManager;
 
 import helium314.keyboard.keyboard.KeyboardLayoutSet;
 import helium314.keyboard.latin.settings.Settings;
 import helium314.keyboard.latin.utils.UncachedInputMethodManagerUtils;
-import helium314.keyboard.settings.SettingsActivity;
+import helium314.keyboard.settings.AppIcon;
 
 /**
  * This class detects the {@link Intent#ACTION_MY_PACKAGE_REPLACED} broadcast intent when this IME
@@ -97,15 +92,8 @@ public final class SystemBroadcastReceiver extends BroadcastReceiver {
         return info.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE;
     }
 
+    /** RCBBoard: shows the app icon the user chose, or hides it (Android 9 and older), see AppIcon */
     public static void toggleAppIcon(final Context context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
-            return; // can't change visibility in Android 10 and above
-        final SharedPreferences prefs = KtxKt.prefs(context);
-        context.getPackageManager().setComponentEnabledSetting(
-                new ComponentName(context, SettingsActivity.class),
-                Settings.readShowSetupWizardIcon(prefs, context)
-                        ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                        : PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                PackageManager.DONT_KILL_APP);
+        AppIcon.apply(context);
     }
 }

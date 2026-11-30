@@ -56,6 +56,7 @@ object Defaults {
     const val PREF_MECHANICAL_KEYPRESS_LIGHT = true
     const val PREF_MECHANICAL_RGB_LETTERING = true
     const val PREF_MECHANICAL_HEADER_LIGHT = true
+    const val PREF_APP_ICON = "classic"
     const val PREF_MECHANICAL_KEYCAPS = "dark"
     const val PREF_MECHANICAL_SOUND = false
     fun PREF_ICON_STYLE(prefs: SharedPreferences) = prefs.getString(Settings.PREF_THEME_STYLE, PREF_THEME_STYLE)!!
