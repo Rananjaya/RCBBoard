@@ -376,6 +376,8 @@ public class KeyboardView extends View {
                 mLightingFrameScheduled = true;
                 postOnAnimation(mLightingFrame);
             }
+            if (mMechanicalFrameListener != null)
+                mMechanicalFrameListener.onMechanicalFrame(mMechanicalLighting, mLightingTime, this);
         }
         final Keyboard keyboard = getKeyboard();
         if (keyboard == null) {
@@ -858,6 +860,18 @@ public class KeyboardView extends View {
     private void stopLightingFrames() {
         removeCallbacks(mLightingFrame);
         mLightingFrameScheduled = false;
+    }
+
+    /** RCBBoard Mechanical: something else lit by the keyboard's light, updated whenever the keyboard is drawn */
+    public interface MechanicalFrameListener {
+        void onMechanicalFrame(@NonNull MechanicalLighting lighting, long now, @NonNull KeyboardView keyboardView);
+    }
+
+    @Nullable private MechanicalFrameListener mMechanicalFrameListener;
+
+    public void setMechanicalFrameListener(@Nullable final MechanicalFrameListener listener) {
+        mMechanicalFrameListener = listener;
+        invalidateAllKeys();
     }
 
     /** RCBBoard Mechanical: starts the reactive and ripple light at the pressed key */

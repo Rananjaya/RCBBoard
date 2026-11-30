@@ -31,6 +31,7 @@ import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import helium314.keyboard.event.HapticEvent
 import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.MechanicalStrip
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.AudioAndHapticFeedbackManager
@@ -86,6 +87,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private val wordViews = ArrayList<TextView>()
     private val debugInfoViews = ArrayList<TextView>()
     private val dividerViews = ArrayList<View>()
+    /** RCBBoard Mechanical: toolbar and suggestions drawn like a gaming keyboard's header, null in other styles */
+    private val mechanical = if (Settings.getValues().mIsMechanicalStyle) MechanicalStrip(this) else null
 
     init {
         val inflater = LayoutInflater.from(context)
@@ -93,13 +96,13 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         moreSuggestionsContainer = inflater.inflate(R.layout.more_suggestions, null)
 
         val colors = Settings.getValues().mColors
-        colors.setBackground(this, ColorType.STRIP_BACKGROUND)
+        if (mechanical == null) colors.setBackground(this, ColorType.STRIP_BACKGROUND)
         repeat(SuggestedWords.MAX_SUGGESTIONS) {
             val word = TextView(context, null, R.attr.suggestionWordStyle)
             word.contentDescription = resources.getString(R.string.spoken_empty_suggestion)
             word.setOnClickListener(this)
             word.setOnLongClickListener(this)
-            colors.setBackground(word, ColorType.STRIP_BACKGROUND)
+            if (mechanical != null) mechanical.style(word) else colors.setBackground(word, ColorType.STRIP_BACKGROUND)
             wordViews.add(word)
             val divider = inflater.inflate(R.layout.suggestion_divider, null)
             dividerViews.add(divider)
@@ -141,6 +144,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         colors.setBackground(toolbarExpandKey, ColorType.STRIP_BACKGROUND) // necessary because background is re-used for defaultToolbarBackground
         colors.setColor(toolbarExpandKey, ColorType.TOOL_BAR_EXPAND_KEY)
         colors.setColor(toolbarExpandKey.background, ColorType.TOOL_BAR_EXPAND_KEY_BACKGROUND)
+        mechanical?.style(toolbarExpandKey)
 
         // background indicator for pinned keys
         val color = colors.get(ColorType.TOOL_BAR_KEY_ENABLED_BACKGROUND) or -0x1000000 // ignore alpha (in Java this is more readable 0xFF000000)
@@ -167,12 +171,17 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             pinnedKeys.addView(button)
             val pinnedKeyInToolbar = toolbar.findViewWithTag<View>(pinnedKey)
             if (pinnedKeyInToolbar != null && Settings.getValues().mQuickPinToolbarKeys)
-                pinnedKeyInToolbar.background = enabledToolKeyBackground
+                setPinnedLook(pinnedKeyInToolbar, true)
         }
         toolbarContainer.doOnNextLayout {
             // set min with of the toolbar so the weight of the toolbar keys actually does something
             // todo: results in requestLayout() improperly called by android.widget.LinearLayout during layout: running second layout pass
             toolbar.minimumWidth = toolbarContainer.width
+        }
+        // the light under the toolbar keys follows them when the toolbar is scrolled
+        mechanical?.let { m ->
+            toolbarContainer.setOnScrollChangeListener { _, _, _, _, _ -> m.refresh() }
+            toolbarContainer.isHorizontalScrollBarEnabled = false // would cross the lit frame
         }
 
         updateKeys()
@@ -211,6 +220,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         listener = newListener
         moreSuggestionsView.listener = newListener
         moreSuggestionsView.mainKeyboardView = inputView.findViewById(R.id.keyboard_view)
+        moreSuggestionsView.mainKeyboardView.setMechanicalFrameListener(mechanical)
     }
 
     fun setRtl(isRtlLanguage: Boolean) {
@@ -249,6 +259,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         )
         isExternalSuggestionVisible = false
         updateKeys()
+        mechanical?.refresh() // the layout helper set the normal text colours
     }
 
     fun setExternalSuggestionView(view: View?, addCloseButton: Boolean) {
@@ -372,11 +383,11 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             val pinnedKeyView = pinnedKeys.findViewWithTag<View>(tag)
             if (pinnedKeyView == null) {
                 addKeyToPinnedKeys(tag)
-                toolbar.findViewWithTag<View>(tag).background = enabledToolKeyBackground
+                setPinnedLook(toolbar.findViewWithTag(tag), true)
                 addPinnedKey(context.prefs(), tag)
             } else {
                 removePinnedKey(context.prefs(), tag)
-                toolbar.findViewWithTag<View>(tag).background = defaultToolbarBackground.constantState?.newDrawable(resources)
+                setPinnedLook(toolbar.findViewWithTag(tag), false)
                 pinnedKeys.removeView(pinnedKeyView)
             }
         }
@@ -544,7 +555,16 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         view.setOnLongClickListener(this)
         (view.layoutParams as LinearLayout.LayoutParams).weight = 1f
         colors.setColor(view, ColorType.TOOL_BAR_KEY)
-        colors.setBackground(view, ColorType.STRIP_BACKGROUND)
+        if (mechanical != null) mechanical.style(view) else colors.setBackground(view, ColorType.STRIP_BACKGROUND)
+    }
+
+    /** marks a toolbar key whose copy is in the pinned keys */
+    private fun setPinnedLook(view: View, pinned: Boolean) {
+        when {
+            mechanical != null -> mechanical.style(view, pinned)
+            pinned -> view.background = enabledToolKeyBackground
+            else -> view.background = defaultToolbarBackground.constantState?.newDrawable(resources)
+        }
     }
 
     companion object {
