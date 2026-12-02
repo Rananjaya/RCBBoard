@@ -52,7 +52,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
         const val STYLE_RCB_CLASSIC = "RCBClassic"
         /** RCBBoard: mechanical gaming keyboard with RGB light, fixed dark colours, see [MechanicalKeyDrawable] */
         const val STYLE_MECHANICAL = "Mechanical"
-        /** RCBBoard: retro keycaps (white, slate modifiers and coloured keys), no light, see [RetroAccents] */
+        /** RCBBoard: retro keycaps (white, slate modifiers and coloured keys), no light, see [RetroKeyDrawable] */
         const val STYLE_RETRO = "Retro"
 
         // new themes that are just colors
@@ -184,7 +184,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             return DefaultColors(
                 themeStyle = STYLE_RETRO,
                 hasKeyBorders = true,
-                accent = RetroAccents.BLUE,
+                accent = RetroCap.BLUE.faceLeft,
                 background = caps.background,
                 keyBackground = caps.face,
                 functionalKey = caps.faceFunctional,

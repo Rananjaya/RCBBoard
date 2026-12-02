@@ -148,13 +148,13 @@ public class KeyboardView extends View {
         mMechanicalLighting = (mRetro || KeyboardTheme.STYLE_MECHANICAL.equals(mColors.getThemeStyle())) && this instanceof MainKeyboardView
                 ? MechanicalLighting.create(context) : null;
         final boolean pressAnimation = Settings.getValues().mMechanicalKeypressAnimation;
-        mRetroGlobeBackground = mRetro ? new RetroKeyDrawable(getResources(), RetroAccents.ORANGE) : null;
-        mRetroPunctuationBackground = mRetro ? new RetroKeyDrawable(getResources(), RetroAccents.RED) : null;
+        mRetroGlobeBackground = mRetro ? new RetroKeyDrawable(getResources(), RetroCap.ORANGE) : null;
+        mRetroPunctuationBackground = mRetro ? new RetroKeyDrawable(getResources(), RetroCap.RED) : null;
         mMechanicalKeycaps = MechanicalKeycaps.current(context);
         if (mFretGeometry) // light tiles for letters, space, comma and period, dark for the other functional keys
             mKeyBackground = new FretKeyDrawable(false);
         else if (mRetro)
-            mKeyBackground = new RetroKeyDrawable(getResources(), MechanicalKeycaps.RETRO.getFace());
+            mKeyBackground = new RetroKeyDrawable(getResources(), RetroCap.WHITE);
         else if (mMechanicalLighting != null)
             mKeyBackground = new MechanicalKeyDrawable(getResources(), MechanicalKeyDrawable.Kind.LETTER, pressAnimation, mMechanicalKeycaps);
         else if (this instanceof MoreSuggestionsView)
@@ -168,8 +168,8 @@ public class KeyboardView extends View {
             mFunctionalKeyBackground = new FretKeyDrawable(true);
             mSpacebarBackground = new FretKeyDrawable(false);
         } else if (mRetro) {
-            mFunctionalKeyBackground = new RetroKeyDrawable(getResources(), MechanicalKeycaps.RETRO.getFaceFunctional());
-            mSpacebarBackground = new RetroKeyDrawable(getResources(), MechanicalKeycaps.RETRO.getFace());
+            mFunctionalKeyBackground = new RetroKeyDrawable(getResources(), RetroCap.SLATE);
+            mSpacebarBackground = new RetroKeyDrawable(getResources(), RetroCap.WHITE);
         } else if (mMechanicalLighting != null) {
             mFunctionalKeyBackground = new MechanicalKeyDrawable(getResources(), MechanicalKeyDrawable.Kind.FUNCTIONAL, pressAnimation, mMechanicalKeycaps);
             mSpacebarBackground = new MechanicalKeyDrawable(getResources(), MechanicalKeyDrawable.Kind.LETTER, pressAnimation, mMechanicalKeycaps);
@@ -180,7 +180,7 @@ public class KeyboardView extends View {
         if (mFretGeometry)
             mActionKeyBackground = new FretKeyDrawable(true);
         else if (mRetro)
-            mActionKeyBackground = new RetroKeyDrawable(getResources(), RetroAccents.BLUE);
+            mActionKeyBackground = new RetroKeyDrawable(getResources(), RetroCap.BLUE);
         else if (mMechanicalLighting != null)
             mActionKeyBackground = new MechanicalKeyDrawable(getResources(), MechanicalKeyDrawable.Kind.FUNCTIONAL, pressAnimation, mMechanicalKeycaps);
         else if (this instanceof PopupKeysKeyboardView)
@@ -716,7 +716,7 @@ public class KeyboardView extends View {
             int iconX = (keyWidth - iconWidth) / 2; // Align horizontally center.
             setKeyIconColor(key, icon, keyboard);
             if (mMechanicalLighting != null && key.hasActionKeyBackground())
-                icon.setColorFilter(mRetro ? RetroAccents.ACTION_ICON : mMechanicalLighting.accent(), PorterDuff.Mode.SRC_IN); // enter icon lit like the reference
+                icon.setColorFilter(mRetro ? RetroCap.ACTION_ICON : mMechanicalLighting.accent(), PorterDuff.Mode.SRC_IN); // enter icon lit like the reference
             else if (mMechanicalLegendColor != 0)
                 icon.setColorFilter(mMechanicalLegendColor, PorterDuff.Mode.SRC_IN);
             drawIcon(canvas, icon, iconX, iconY, iconWidth, iconHeight);

@@ -16,8 +16,7 @@ import helium314.keyboard.latin.utils.prefs
 /**
  * RCBBoard: keycap colours of the Mechanical style. Dark is the original matte black set; Light is a white set
  * on a light grey board for light mode. The RGB light and the rest of the design are the same for both.
- * Retro holds the colours of the Retro style (board, white letter caps, slate modifiers, legends), drawn by
- * [RetroKeyDrawable] with the coloured keys of [RetroAccents].
+ * Retro holds the board and legend colours of the Retro style, whose keys are drawn by [RetroKeyDrawable].
  */
 enum class MechanicalKeycaps(
     @ColorInt val background: Int,
@@ -69,16 +68,4 @@ enum class MechanicalKeycaps(
                 else -> DARK
             }
     }
-}
-
-/** RCBBoard: top surface colours of the coloured keys of the Retro style ([RetroKeyDrawable] shades the walls) */
-object RetroAccents {
-    /** globe key */
-    const val ORANGE = 0xFFF6A23C.toInt()
-    /** comma and period */
-    const val RED = 0xFFEF5A5F.toInt()
-    /** enter / action key */
-    const val BLUE = 0xFF2D7BE0.toInt()
-    /** arrow on the enter key */
-    const val ACTION_ICON = 0xFFFFD23F.toInt()
 }
