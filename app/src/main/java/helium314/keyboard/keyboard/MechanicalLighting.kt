@@ -236,10 +236,12 @@ class MechanicalLighting(
         /** tail length, in keyboard widths */
         private const val COMET_TAIL = 0.35f
 
-        /** lighting for the current Mechanical style settings */
+        /** lighting for the current Mechanical style settings; always off in the Retro style, which has no light */
         @JvmStatic
         fun create(context: Context): MechanicalLighting {
             val prefs = context.prefs()
+            if (prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE) == KeyboardTheme.STYLE_RETRO)
+                return MechanicalLighting(Mode.OFF, MechanicalRgb.RAINBOW, 0, 0f, 1f, false, false)
             return MechanicalLighting(
                 Mode.fromPref(prefs.getString(Settings.PREF_MECHANICAL_LIGHTING, Defaults.PREF_MECHANICAL_LIGHTING)),
                 MechanicalRgb.fromPref(prefs.getString(Settings.PREF_MECHANICAL_RGB, Defaults.PREF_MECHANICAL_RGB)),
