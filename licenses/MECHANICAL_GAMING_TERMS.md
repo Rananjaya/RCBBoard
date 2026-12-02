@@ -24,6 +24,7 @@ Everything else is as stated in the GPL-3.0 (`GPL-3.0.txt`).
 ## Files covered
 
 - `app/src/main/java/helium314/keyboard/keyboard/MechanicalKeyDrawable.kt`
+- `app/src/main/java/helium314/keyboard/keyboard/RetroKeyDrawable.kt` and `Keycap.kt` (the Retro style)
 - `app/src/main/java/helium314/keyboard/keyboard/MechanicalKeycaps.kt`
 - `app/src/main/java/helium314/keyboard/keyboard/MechanicalLighting.kt`
 - `app/src/main/java/helium314/keyboard/keyboard/MechanicalPreviewView.kt`

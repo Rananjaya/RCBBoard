@@ -38,7 +38,7 @@ class MechanicalKeyDrawable(
     private val kind: Kind,
     private val pressAnimation: Boolean,
     private val caps: MechanicalKeycaps = MechanicalKeycaps.DARK,
-) : Drawable() {
+) : Drawable(), Keycap {
     enum class Kind { LETTER, FUNCTIONAL }
 
     private val density = res.displayMetrics.density
@@ -55,7 +55,7 @@ class MechanicalKeyDrawable(
     /** visible height of the lower wall */
     private val skirtDepth get() = 4.5f * unit
     /** how far the top surface moves down when pressed, labels move by the same amount */
-    val pressTravel get() = if (pressAnimation) 2.2f * unit else 0f
+    override val pressTravel get() = if (pressAnimation) 2.2f * unit else 0f
 
     private val faceColor = if (kind == Kind.LETTER) caps.face else caps.faceFunctional
     private val bodyColor = if (kind == Kind.LETTER) caps.body else caps.bodyFunctional
@@ -78,10 +78,12 @@ class MechanicalKeyDrawable(
     private val rect = RectF()
     private var capBottom = 0f
     /** vertical centre of the top surface (unpressed), where the key's letter or icon belongs */
-    val faceCenterY get() = faceRect.centerY()
+    override val faceCenterY get() = faceRect.centerY()
+    override val faceRightInset get() = bounds.right - faceRect.right
+    override val faceTopInset get() = faceRect.top - bounds.top
     /** the light under this key, alpha is its strength; set per key just before drawing */
-    @ColorInt var light = 0
-    var isDown = false
+    @ColorInt override var light = 0
+    override var isDown = false
         private set
 
     override fun onStateChange(state: IntArray): Boolean {

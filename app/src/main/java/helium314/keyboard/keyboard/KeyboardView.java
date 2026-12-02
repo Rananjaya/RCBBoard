@@ -77,6 +77,10 @@ public class KeyboardView extends View {
     private final boolean mFretGeometry;
     /** RCBBoard: Mechanical style, keys are drawn by MechanicalKeyDrawable and lit by this */
     @Nullable private MechanicalLighting mMechanicalLighting;
+    /** RCBBoard Retro style: the Mechanical keycaps without light, with coloured globe, comma, period and enter keys */
+    private final boolean mRetro;
+    @Nullable private final Drawable mRetroGlobeBackground;
+    @Nullable private final Drawable mRetroPunctuationBackground;
     @NonNull private final MechanicalKeycaps mMechanicalKeycaps;
     private boolean mLightingFrameScheduled;
     private final Runnable mLightingFrame = () -> {
@@ -139,12 +143,18 @@ public class KeyboardView extends View {
         mFretPredictionRenderer = RcbFeatures.FRET_PREDICTIONS_ENABLED && mFretGeometry ? new FretPredictionRenderer() : null;
         mFretMicHint = mFretGeometry ? ContextCompat.getDrawable(context, R.drawable.ic_rcb_classic_hint_mic) : null;
         mFretHideHint = mFretGeometry ? ContextCompat.getDrawable(context, R.drawable.ic_rcb_classic_hint_hide) : null;
-        mMechanicalLighting = KeyboardTheme.STYLE_MECHANICAL.equals(mColors.getThemeStyle()) && this instanceof MainKeyboardView
+        mRetro = KeyboardTheme.STYLE_RETRO.equals(mColors.getThemeStyle()) && this instanceof MainKeyboardView;
+        // Retro gets lighting that is always off (see MechanicalLighting.create), so it draws the same keycaps
+        mMechanicalLighting = (mRetro || KeyboardTheme.STYLE_MECHANICAL.equals(mColors.getThemeStyle())) && this instanceof MainKeyboardView
                 ? MechanicalLighting.create(context) : null;
         final boolean pressAnimation = Settings.getValues().mMechanicalKeypressAnimation;
+        mRetroGlobeBackground = mRetro ? new RetroKeyDrawable(getResources(), RetroCap.ORANGE) : null;
+        mRetroPunctuationBackground = mRetro ? new RetroKeyDrawable(getResources(), RetroCap.RED) : null;
         mMechanicalKeycaps = MechanicalKeycaps.current(context);
         if (mFretGeometry) // light tiles for letters, space, comma and period, dark for the other functional keys
             mKeyBackground = new FretKeyDrawable(false);
+        else if (mRetro)
+            mKeyBackground = new RetroKeyDrawable(getResources(), RetroCap.WHITE);
         else if (mMechanicalLighting != null)
             mKeyBackground = new MechanicalKeyDrawable(getResources(), MechanicalKeyDrawable.Kind.LETTER, pressAnimation, mMechanicalKeycaps);
         else if (this instanceof MoreSuggestionsView)
@@ -157,6 +167,9 @@ public class KeyboardView extends View {
         if (mFretGeometry) {
             mFunctionalKeyBackground = new FretKeyDrawable(true);
             mSpacebarBackground = new FretKeyDrawable(false);
+        } else if (mRetro) {
+            mFunctionalKeyBackground = new RetroKeyDrawable(getResources(), RetroCap.SLATE);
+            mSpacebarBackground = new RetroKeyDrawable(getResources(), RetroCap.WHITE);
         } else if (mMechanicalLighting != null) {
             mFunctionalKeyBackground = new MechanicalKeyDrawable(getResources(), MechanicalKeyDrawable.Kind.FUNCTIONAL, pressAnimation, mMechanicalKeycaps);
             mSpacebarBackground = new MechanicalKeyDrawable(getResources(), MechanicalKeyDrawable.Kind.LETTER, pressAnimation, mMechanicalKeycaps);
@@ -166,6 +179,8 @@ public class KeyboardView extends View {
         }
         if (mFretGeometry)
             mActionKeyBackground = new FretKeyDrawable(true);
+        else if (mRetro)
+            mActionKeyBackground = new RetroKeyDrawable(getResources(), RetroCap.BLUE);
         else if (mMechanicalLighting != null)
             mActionKeyBackground = new MechanicalKeyDrawable(getResources(), MechanicalKeyDrawable.Kind.FUNCTIONAL, pressAnimation, mMechanicalKeycaps);
         else if (this instanceof PopupKeysKeyboardView)
@@ -354,11 +369,15 @@ public class KeyboardView extends View {
     private static final Typeface MECHANICAL_TYPEFACE = Typeface.create("sans-serif-condensed", Typeface.BOLD);
     protected static final float MECHANICAL_LETTER_SPACING = 0.04f;
     protected static final float MECHANICAL_LABEL_SCALE = 0.85f;
+    /** Retro: the caps are bigger (no room for light below them), so the letters are a little bigger too */
+    private static final float RETRO_LABEL_SCALE = 0.95f;
+    /** keycap styles: capital letters are drawn this much smaller than lower case ones */
+    private static final float CAPITAL_LABEL_SCALE = 0.85f;
 
     /** RCBBoard Mechanical: typeface for all labels (letters, numbers, symbols, space bar), null to keep the normal one */
     @Nullable
     protected Typeface mechanicalTypeface() {
-        return mMechanicalLighting != null && KeyboardTypeface.customTypeface() == null ? MECHANICAL_TYPEFACE : null;
+        return mMechanicalLighting != null && !mRetro && KeyboardTypeface.customTypeface() == null ? MECHANICAL_TYPEFACE : null;
     }
 
     /** time of the frame being drawn, the same for all keys of a frame */
@@ -367,6 +386,8 @@ public class KeyboardView extends View {
     private int mMechanicalLegendColor;
     /** Mechanical: vertical centre of the keycap's top surface in the key being drawn (0 = not used) */
     private float mMechanicalContentCenterY;
+    /** Mechanical: how far the keycap's top surface is inside the key on the right and at the top, for the hints */
+    private float mMechanicalHintInsetX, mMechanicalHintInsetY;
 
     private void onDrawKeyboard(@NonNull final Canvas canvas) {
         if (mMechanicalLighting != null) {
@@ -443,19 +464,24 @@ public class KeyboardView extends View {
         if (!key.isSpacer()) {
             // RCB Classic: comma and period have the light letter tile, like on the BlackBerry Z30
             final boolean lightFunctional = mFretGeometry && (key.getCode() == ',' || key.getCode() == '.');
-            final Drawable background = key.selectBackgroundDrawable(mKeyBackground,
+            Drawable background = key.selectBackgroundDrawable(mKeyBackground,
                     lightFunctional ? mKeyBackground : mFunctionalKeyBackground, mSpacebarBackground, mActionKeyBackground);
+            // Retro: the globe key is orange, comma and period are red
+            if (mRetro && key.getCode() == KeyCode.LANGUAGE_SWITCH) background = mRetroGlobeBackground;
+            else if (mRetro && (key.getCode() == ',' || key.getCode() == '.')) background = mRetroPunctuationBackground;
             // RCBBoard Mechanical: each key is lit with the preset's colour at its centre, labels move down with a pressed cap
-            if (background instanceof MechanicalKeyDrawable cap && mMechanicalLighting != null) {
+            if (background instanceof Keycap cap && mMechanicalLighting != null) {
                 final int light = mMechanicalLighting.lightAt(key.getX() + key.getWidth() / 2f, key.getY() + key.getHeight() / 2f,
                         mKeyboard.mOccupiedWidth, mKeyboard.mOccupiedHeight, mLightingTime, cap.isDown());
                 cap.setLight(light);
                 mMechanicalLegendColor = mMechanicalLighting.getRgbLettering() ? mMechanicalKeycaps.legendColor(light) : 0;
             }
             onDrawKeyBackground(key, canvas, background);
-            if (background instanceof MechanicalKeyDrawable cap && mMechanicalLighting != null) {
+            if (background instanceof Keycap cap && mMechanicalLighting != null) {
                 // read after drawing: both depend on the key size, which drawing sets
                 mMechanicalContentCenterY = cap.getFaceCenterY();
+                mMechanicalHintInsetX = cap.getFaceRightInset();
+                mMechanicalHintInsetY = cap.getFaceTopInset();
                 pressOffset = cap.isDown() ? cap.getPressTravel() : 0f;
             }
         }
@@ -464,6 +490,8 @@ public class KeyboardView extends View {
         canvas.translate(0, -pressOffset);
         mMechanicalLegendColor = 0;
         mMechanicalContentCenterY = 0f;
+        mMechanicalHintInsetX = 0f;
+        mMechanicalHintInsetY = 0f;
 
         canvas.translate(-keyDrawX, -keyDrawY);
     }
@@ -518,7 +546,10 @@ public class KeyboardView extends View {
             paint.setTypeface(KeyboardTypeface.resolve(label, gaming != null ? gaming : key.selectTypeface(params)));
             paint.setLetterSpacing(gaming != null ? MECHANICAL_LETTER_SPACING : 0f);
             // Mechanical: slightly smaller letters, so they sit on the keycap's top surface like real legends
-            final float labelScale = mMechanicalLighting != null ? MECHANICAL_LABEL_SCALE : 1f;
+            // keycap styles: capital letters (shift) a little smaller, so they sit on the cap like the lower case ones
+            final boolean capital = mMechanicalLighting != null && label.length() == 1 && Character.isUpperCase(label.charAt(0));
+            final float labelScale = (mRetro ? RETRO_LABEL_SCALE : mMechanicalLighting != null ? MECHANICAL_LABEL_SCALE : 1f)
+                    * (capital ? CAPITAL_LABEL_SCALE : 1f);
             paint.setTextSize(key.selectTextSize(params) * mFontSizeMultiplier * labelScale);
             final float labelCharHeight = TypefaceUtils.getReferenceCharHeight(paint);
             final float labelCharWidth = TypefaceUtils.getReferenceCharWidth(paint);
@@ -596,7 +627,8 @@ public class KeyboardView extends View {
             final float labelCharHeight = TypefaceUtils.getReferenceCharHeight(paint);
             final float labelCharWidth = TypefaceUtils.getReferenceCharWidth(paint);
             final boolean isFunctionalKeyAndRoundedStyle = mColors.getThemeStyle().equals(STYLE_ROUNDED) && key.hasFunctionalBackground();
-            final float hintX, hintBaseline;
+            final float hintX;
+            float hintBaseline;
             if (key.hasHintLabel()) {
                 // The hint label is placed just right of the key label. Used mainly on
                 // "phone number" layout.
@@ -623,9 +655,12 @@ public class KeyboardView extends View {
                 final float hintDigitWidth = TypefaceUtils.getReferenceDigitWidth(paint);
                 final float hintLabelWidth = TypefaceUtils.getStringWidth(hintLabel, paint);
                 hintBaseline = -paint.ascent();
+                // Mechanical and Retro: on the keycap's top surface, not on its side wall
                 hintX = isFunctionalKeyAndRoundedStyle
                         ? keyWidth - hintBaseline
-                        : keyWidth - mKeyHintLetterPadding - Math.max(hintDigitWidth, hintLabelWidth) / 2.0f;
+                        : keyWidth - mMechanicalHintInsetX - mKeyHintLetterPadding - Math.max(hintDigitWidth, hintLabelWidth) / 2.0f;
+                // and a little below its upper edge, like a printed legend
+                if (mMechanicalHintInsetY > 0f) hintBaseline += mMechanicalHintInsetY + mKeyHintLetterPadding * 0.6f;
                 paint.setTextAlign(Align.CENTER);
             }
             final float adjustmentY = isFunctionalKeyAndRoundedStyle
@@ -647,10 +682,10 @@ public class KeyboardView extends View {
                 hintBaseline = -mFontMetrics.top;
             } else { // key.hasHintLetter()
                 // The hint letter is placed at top-right corner of the key. Used mainly on phone.
-                hintBaseline = 0;
+                hintBaseline = mMechanicalHintInsetY;
                 hintX = isFunctionalKeyAndRoundedStyle
                         ? keyWidth - iconSize * 1.5f
-                        : keyWidth - mKeyHintLetterPadding - iconSize;
+                        : keyWidth - mMechanicalHintInsetX - mKeyHintLetterPadding - iconSize;
             }
             float adjustmentY = isFunctionalKeyAndRoundedStyle
                                       ? iconSize * 0.5f
@@ -681,7 +716,7 @@ public class KeyboardView extends View {
             int iconX = (keyWidth - iconWidth) / 2; // Align horizontally center.
             setKeyIconColor(key, icon, keyboard);
             if (mMechanicalLighting != null && key.hasActionKeyBackground())
-                icon.setColorFilter(mMechanicalLighting.accent(), PorterDuff.Mode.SRC_IN); // enter icon lit like the reference
+                icon.setColorFilter(mRetro ? RetroCap.ACTION_ICON : mMechanicalLighting.accent(), PorterDuff.Mode.SRC_IN); // enter icon lit like the reference
             else if (mMechanicalLegendColor != 0)
                 icon.setColorFilter(mMechanicalLegendColor, PorterDuff.Mode.SRC_IN);
             drawIcon(canvas, icon, iconX, iconY, iconWidth, iconHeight);

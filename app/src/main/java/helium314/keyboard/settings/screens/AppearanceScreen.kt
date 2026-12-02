@@ -78,7 +78,8 @@ fun AppearanceScreen(
     val mechanical = style == KeyboardTheme.STYLE_MECHANICAL
     val lighting = MechanicalLighting.Mode.fromPref(prefs.getString(Settings.PREF_MECHANICAL_LIGHTING, Defaults.PREF_MECHANICAL_LIGHTING))
     val ownBackground = MechanicalBackground.fromPref(prefs.getString(Settings.PREF_MECHANICAL_BACKGROUND, Defaults.PREF_MECHANICAL_BACKGROUND)) == MechanicalBackground.CUSTOM
-    val rcbClassic = style == KeyboardTheme.STYLE_RCB_CLASSIC || mechanical
+    // styles with fixed colours: Fret, Mechanical and Retro (the Mechanical keycaps without light)
+    val rcbClassic = style == KeyboardTheme.STYLE_RCB_CLASSIC || mechanical || style == KeyboardTheme.STYLE_RETRO
     val items = listOf(
         R.string.settings_screen_theme,
         Settings.PREF_THEME_STYLE,
@@ -121,7 +122,7 @@ fun AppearanceScreen(
             || prefs.getBoolean(Settings.PREF_ENABLE_SPLIT_KEYBOARD_FOLDED_LANDSCAPE, Defaults.PREF_ENABLE_SPLIT_KEYBOARD)
             )
             Settings.PREF_SPLIT_SPACER_SCALE_PREFIX else null,
-        if (mechanical || prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS) && !rcbClassic)
+        if (mechanical || style == KeyboardTheme.STYLE_RETRO || prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS) && !rcbClassic)
             Settings.PREF_KEY_GAP_SCALE_PREFIX else null,
         Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX,
         Settings.PREF_BOTTOM_ROW_SCALE_PREFIX,
@@ -152,6 +153,7 @@ private fun styleThumbnail(style: String) = when (style) {
     KeyboardTheme.STYLE_ROUNDED -> R.drawable.style_preview_rounded
     KeyboardTheme.STYLE_RCB_CLASSIC -> R.drawable.style_preview_rcb_classic
     KeyboardTheme.STYLE_MECHANICAL -> R.drawable.style_preview_mechanical
+    KeyboardTheme.STYLE_RETRO -> R.drawable.style_preview_retro
     else -> null
 }
 

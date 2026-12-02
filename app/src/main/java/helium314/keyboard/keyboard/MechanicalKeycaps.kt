@@ -16,6 +16,7 @@ import helium314.keyboard.latin.utils.prefs
 /**
  * RCBBoard: keycap colours of the Mechanical style. Dark is the original matte black set; Light is a white set
  * on a light grey board for light mode. The RGB light and the rest of the design are the same for both.
+ * Retro holds the board and legend colours of the Retro style, whose keys are drawn by [RetroKeyDrawable].
  */
 enum class MechanicalKeycaps(
     @ColorInt val background: Int,
@@ -37,7 +38,9 @@ enum class MechanicalKeycaps(
     DARK(Color.BLACK, 0xFF26272B.toInt(), 0xFF16171A.toInt(), 0xFF1C1D21.toInt(), 0xFF111215.toInt(),
         0x1CFFFFFF, 0x66000000, 0.07f, 0x59000000, 0xFFF2F3F5.toInt(), 0xFF8A8F98.toInt()),
     LIGHT(0xFFE3E5EA.toInt(), 0xFFFBFBFC.toInt(), 0xFFC9CDD4.toInt(), 0xFFEDEFF2.toInt(), 0xFFBCC1C9.toInt(),
-        0xCCFFFFFF.toInt(), 0x33000000, 0.6f, 0x26000000, 0xFF25272C.toInt(), 0xFF6B7280.toInt());
+        0xCCFFFFFF.toInt(), 0x33000000, 0.6f, 0x26000000, 0xFF25272C.toInt(), 0xFF6B7280.toInt()),
+    RETRO(0xFF1B1B20.toInt(), 0xFFEDEDED.toInt(), 0xFFC4C5C9.toInt(), 0xFF5F7781.toInt(), 0xFF455860.toInt(),
+        0xE6FFFFFF.toInt(), 0x33000000, 0.12f, 0x1F000000, 0xFF333438.toInt(), 0xFF333438.toInt());
 
     /** colour of the lettering on a cap lit with [light] (alpha = strength), tinted by the light shining through */
     @ColorInt
@@ -55,10 +58,11 @@ enum class MechanicalKeycaps(
         const val PREF_LIGHT = "light"
         const val PREF_SYSTEM = "system"
 
-        /** the keycaps for the current setting; "system" follows Android's dark theme */
+        /** the keycaps for the current setting; "system" follows Android's dark theme; always Retro in the Retro style */
         @JvmStatic
         fun current(context: Context): MechanicalKeycaps =
-            when (context.prefs().getString(Settings.PREF_MECHANICAL_KEYCAPS, Defaults.PREF_MECHANICAL_KEYCAPS)) {
+            if (context.prefs().getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE) == KeyboardTheme.STYLE_RETRO) RETRO
+            else when (context.prefs().getString(Settings.PREF_MECHANICAL_KEYCAPS, Defaults.PREF_MECHANICAL_KEYCAPS)) {
                 PREF_LIGHT -> LIGHT
                 PREF_SYSTEM -> if (ResourceUtils.isNight(context.resources)) DARK else LIGHT
                 else -> DARK

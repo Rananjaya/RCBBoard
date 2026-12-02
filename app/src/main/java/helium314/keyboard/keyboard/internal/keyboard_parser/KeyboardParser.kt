@@ -328,7 +328,12 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
                 params.mPopupKeyHintOrder.remove(POPUP_KEYS_NUMBER)
             }
             // add number to the first row
-            baseKeys.first().forEachIndexed { index, keyData -> keyData.popup.numberLabel = numberRow.getOrNull(index)?.label }
+            // RCBBoard: with shift, number row keys become symbols (!, @, ...); the hint and popup stay the digit
+            baseKeys.first().forEachIndexed { index, keyData ->
+                keyData.popup.numberLabel = numberRow.getOrNull(index)?.label?.let {
+                    if (it.isNotEmpty() && Character.isDigit(it.codePointAt(0)) || index > 9) it else ((index + 1) % 10).toString()
+                }
+            }
         }
     }
 

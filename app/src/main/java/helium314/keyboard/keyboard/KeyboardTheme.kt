@@ -52,6 +52,8 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
         const val STYLE_RCB_CLASSIC = "RCBClassic"
         /** RCBBoard: mechanical gaming keyboard with RGB light, fixed dark colours, see [MechanicalKeyDrawable] */
         const val STYLE_MECHANICAL = "Mechanical"
+        /** RCBBoard: retro keycaps (white, slate modifiers and coloured keys), no light, see [RetroKeyDrawable] */
+        const val STYLE_RETRO = "Retro"
 
         // new themes that are just colors
         const val THEME_LIGHT = "light"
@@ -87,7 +89,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             if (!isNight) THEME_SAND else null,
             THEME_VIOLETTE
         )
-        val STYLES = arrayOf(STYLE_MATERIAL, STYLE_HOLO, STYLE_ROUNDED, STYLE_RCB_CLASSIC, STYLE_MECHANICAL)
+        val STYLES = arrayOf(STYLE_MATERIAL, STYLE_HOLO, STYLE_ROUNDED, STYLE_RCB_CLASSIC, STYLE_MECHANICAL, STYLE_RETRO)
 
         // These should be aligned with Keyboard.themeId and Keyboard.Case.keyboardTheme
         // attributes' values in attrs.xml.
@@ -128,7 +130,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             val matchingId = when (style) {
                 STYLE_HOLO -> THEME_ID_HOLO_BASE
                 STYLE_RCB_CLASSIC -> THEME_ID_RCB_CLASSIC // key borders are part of the style
-                STYLE_MECHANICAL -> THEME_ID_LXX_BASE_BORDER // Material layout with key gaps, keycaps drawn in code
+                STYLE_MECHANICAL, STYLE_RETRO -> THEME_ID_LXX_BASE_BORDER // Material layout with key gaps, keycaps drawn in code
                 STYLE_ROUNDED -> if (borders) THEME_ID_ROUNDED_BASE_BORDER else THEME_ID_ROUNDED_BASE
                 else -> if (borders) THEME_ID_LXX_BASE_BORDER else THEME_ID_LXX_BASE
             }
@@ -152,6 +154,8 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             // RCB Classic has fixed colors: they are part of the BlackBerry 10 look, and the key drawables are not tinted
             if (themeStyle == STYLE_RCB_CLASSIC)
                 return RcbClassicColors(context)
+            if (themeStyle == STYLE_RETRO)
+                return retroColors()
             if (themeStyle == STYLE_MECHANICAL)
                 return mechanicalColors(MechanicalRgb.fromPref(prefs.getString(Settings.PREF_MECHANICAL_RGB, Defaults.PREF_MECHANICAL_RGB)).colorAt(1f),
                     MechanicalKeycaps.current(context), MechanicalBackground.current(context).drawable(context, isNight))
@@ -173,6 +177,25 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             suggestionText = if (caps == MechanicalKeycaps.DARK) 0xFFE8E9EC.toInt() else caps.legend,
             keyboardBackground = background,
         )
+
+        /** colours of the Retro style: dark legends on white caps, light toolbar and suggestions on the dark board */
+        fun retroColors(): Colors {
+            val caps = MechanicalKeycaps.RETRO
+            return DefaultColors(
+                themeStyle = STYLE_RETRO,
+                hasKeyBorders = true,
+                accent = RetroCap.BLUE.faceLeft,
+                background = caps.background,
+                keyBackground = caps.face,
+                functionalKey = caps.faceFunctional,
+                spaceBar = caps.face,
+                keyText = caps.legend,
+                keyHintText = caps.hint,
+                suggestionText = 0xFFE6E7EA.toInt(),
+                spaceBarText = caps.legend,
+                popupBackground = caps.face, // dark legends need a light popup
+            )
+        }
 
         private fun getThemeColors(themeName: String, themeStyle: String, context: Context, prefs: SharedPreferences, isNight: Boolean): Colors {
             val hasBorders = prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS)
