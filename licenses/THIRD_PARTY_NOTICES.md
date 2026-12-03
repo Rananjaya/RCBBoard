@@ -201,6 +201,15 @@ languages and by the spell checker.
 The Apache License 2.0 text is included as `Apache-2.0.txt`; the GPL-3.0 text as `GPL-3.0.txt`. RCBBoard's complete
 source code is available at https://github.com/Rananjaya/RCBBoard under GPL-3.0.
 
+## Glide typing (libswipetype)
+
+Glide typing is recognized by a modified copy of **libswipetype** (https://github.com/libswipetype/libswipetype,
+commit `b4d2f26319b3aba6f184c9a9fae0af8d2dcbeeae`), licensed under the Apache License 2.0 (`Apache-2.0.txt`).
+The source, its licence and the list of changes are in `app/src/main/jni/src/third_party/libswipetype/`.
+
+Its scoring weights were fitted on swipes of the `swipe.futo.org` data set by FUTO (MIT licence,
+https://huggingface.co/datasets/futo-org/swipe.futo.org). The data set is not part of the app or the repository.
+
 ## Fret keyboard style
 
 The Fret style is RCBBoard's own design, inspired by classic physical-keyboard phones. It is drawn entirely by

@@ -265,6 +265,8 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
 
                 listener?.onUpdateMainDictionaryAvailability(hasAtLeastOneInitializedMainDictionary())
                 latchForWaitingLoadingMainDictionary.countDown()
+                if (Settings.getValues().mGestureInputEnabled)
+                    dictGroupsWithNewMainDict.forEach { (_, mainDict) -> mainDict.prepareGlideTyping() }
             } catch (e: Throwable) {
                 Log.e(TAG, "could not initialize main dictionaries for $locales", e)
             }

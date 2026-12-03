@@ -33,6 +33,7 @@ namespace latinime {
 
 class DictionaryStructureWithBufferPolicy;
 class DicTraverseSession;
+class GlideSuggest;
 class NgramContext;
 class ProximityInfo;
 class SuggestionResults;
@@ -112,6 +113,11 @@ class Dictionary {
     int getNextWordAndNextToken(const int token, int *const outCodePoints,
             int *const outCodePointCount);
 
+    /** RCBBoard: reads the words for glide typing, so the first gesture does not have to wait */
+    void prepareGlideTyping() const;
+
+    ~Dictionary();
+
     const DictionaryStructureWithBufferPolicy *getDictionaryStructurePolicy() const {
         return mDictionaryStructureWithBufferPolicy.get();
     }
@@ -141,7 +147,7 @@ class Dictionary {
 
     const DictionaryStructureWithBufferPolicy::StructurePolicyPtr
             mDictionaryStructureWithBufferPolicy;
-    const SuggestInterfacePtr mGestureSuggest;
+    const std::unique_ptr<GlideSuggest> mGestureSuggest;
     const SuggestInterfacePtr mTypingSuggest;
 
     void logDictionaryInfo(JNIEnv *const env) const;

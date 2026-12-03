@@ -49,7 +49,7 @@ RCBBoard is a personal project by [Rananjaya](https://github.com/Rananjaya), mad
 - **Backup and restore** of settings and learned words / history.
 - **Emoji row**: off by default; turn it on in *Settings → Preferences → Emoji row*. It shows your 10 most recently used emoji above the letter and symbol keys (filled up with popular ones until you have used enough), updates the next time the keyboard opens, and is hidden in password fields. Emoji used in incognito mode are not remembered.
 - **Clean keys**: the small long-press symbols on the keys are off by default; turn on *Show key hints* in *Settings → Preferences* to see them.
-- **Glide typing** is disabled in the standard build. There is no user setting to enable it.
+- **Glide typing** for English (UK and US): swipe over the letters of a word. Built in, open source and fully offline, see [docs/glide-typing.md](docs/glide-typing.md). Turn it off in *Settings → Gesture typing*.
 
 The [HeliBoard wiki](https://github.com/HeliBorg/HeliBoard/wiki) explains the features inherited from HeliBoard in detail, including the [FAQ](https://github.com/HeliBorg/HeliBoard/wiki/FAQ) and [hidden features](https://github.com/HeliBorg/HeliBoard/wiki/9.-Hidden-features).
 

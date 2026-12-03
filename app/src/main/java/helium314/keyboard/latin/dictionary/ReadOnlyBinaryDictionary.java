@@ -104,6 +104,17 @@ public final class ReadOnlyBinaryDictionary extends Dictionary {
     }
 
     @Override
+    public void prepareGlideTyping() {
+        if (mLock.readLock().tryLock()) {
+            try {
+                mBinaryDictionary.prepareGlideTyping();
+            } finally {
+                mLock.readLock().unlock();
+            }
+        }
+    }
+
+    @Override
     public boolean shouldAutoCommit(final SuggestedWordInfo candidate) {
         if (mLock.readLock().tryLock()) {
             try {

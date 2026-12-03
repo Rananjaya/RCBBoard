@@ -8,6 +8,7 @@ import com.android.inputmethod.latin.BinaryDictionary
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
+import helium314.keyboard.latin.define.RcbFeatures
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.InputAttributes
 import helium314.keyboard.latin.InputStyle
@@ -172,7 +173,7 @@ fun setUseBackgroundGathering(context: Context, editorInfo: EditorInfo): Boolean
 }
 
 private fun isBackgroundGatheringUsed(context: Context, editorInfo: EditorInfo): Boolean {
-    if (!JniUtils.sHaveGestureLib) return false
+    if (!RcbFeatures.GESTURE_DATA_GATHERING_ENABLED || !JniUtils.sHaveGestureLib) return false
     if (!GestureDataGatheringSettings.isBackgroundGatheringEnabled(context.prefs())) return false
     if (Settings.getValues().mIncognitoModeEnabled) return false
     val inputAttributes = InputAttributes(editorInfo, false, "")

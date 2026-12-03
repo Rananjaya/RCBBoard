@@ -41,13 +41,13 @@ JOBS="${JOBS:-$(sysctl -n hw.ncpu 2>/dev/null || nproc)}"
 SANITIZE=(-fsanitize=address,undefined -fno-omit-frame-pointer)
 # UBSan stays recoverable so the suppression file works; halt_on_error=1 below still stops at the first report.
 CXXFLAGS=(-std=c++17 -O1 -g -w "${SANITIZE[@]}"
-    -I "$JNI_DIR/src" -I "$JNI_DIR" -I "$GTEST_PREFIX/include" -I "$JAVA_HOME/include" -I "$JNI_PLATFORM_INCLUDE")
+    -I "$JNI_DIR/src" -I "$JNI_DIR/src/third_party/libswipetype/include" -I "$JNI_DIR" -I "$GTEST_PREFIX/include" -I "$JAVA_HOME/include" -I "$JNI_PLATFORM_INCLUDE")
 
 # Test files: the AOSP native unit test list from NativeFileList.mk of this checkout, plus the host tests.
 TEST_FILES=()
 while read -r f; do TEST_FILES+=("$TESTS_DIR/$f"); done < <(
     sed -n '/^LATIN_IME_CORE_TEST_FILES/,/^$/p' "$THIS_JNI_DIR/NativeFileList.mk" | grep -o '[A-Za-z0-9_/]*\.cpp')
-TEST_FILES+=("$HOST_DIR/dictionary_files_test.cpp")
+TEST_FILES+=("$HOST_DIR/dictionary_files_test.cpp" "$HOST_DIR/glide_typing_test.cpp")
 
 # Compile the native library sources and tests to objects (in parallel), then link with GoogleTest.
 compile_list="$OUT_DIR/sources.txt"

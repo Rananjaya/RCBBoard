@@ -175,6 +175,7 @@ public final class BinaryDictionary extends Dictionary {
             ArrayList<boolean[]> outNgramPrevWordIsBeginningOfSentenceArray,
             ArrayList<int[]> outNgramTargets, ArrayList<int[]> outNgramProbabilityInfo,
             ArrayList<int[]> outShortcutTargets, ArrayList<Integer> outShortcutProbabilities);
+    private static native void prepareGlideTypingNative(long dict);
     private static native int getNextWordNative(long dict, int token, int[] outCodePoints,
             boolean[] outIsBeginningOfSentence);
     private static native void getSuggestionsNative(long dict, long proximityInfo,
@@ -324,6 +325,11 @@ public final class BinaryDictionary extends Dictionary {
             }
         }
         return suggestions;
+    }
+
+    @Override
+    public void prepareGlideTyping() {
+        if (isValidDictionary()) prepareGlideTypingNative(mNativeDict);
     }
 
     public boolean isValidDictionary() {

@@ -145,6 +145,9 @@ public abstract class Dictionary {
         //empty base implementation
     }
 
+    /** RCBBoard: reads the words for glide typing in advance, so the first gesture doesn't have to wait. Not on the UI thread. */
+    public void prepareGlideTyping() { }
+
     /**
      * Subclasses may override to indicate that this Dictionary is not yet properly initialized.
      */

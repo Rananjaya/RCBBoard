@@ -206,7 +206,7 @@ jobs:
         run: >-
           ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease
           -PrcbboardVersionCode="$VERSION_CODE" -PrcbboardVersionName="$VERSION"
-          -PrcbboardGlideTyping=false -PrcbboardFretPredictions=false
+          -PrcbboardFretPredictions=false
 
       # Public releases never include the Fret style's predictions on the keys (In-Letter, In-Column, flick up),
       # see RcbFeatures.FRET_PREDICTIONS_ENABLED. Stops if the release build was made with them switched on.

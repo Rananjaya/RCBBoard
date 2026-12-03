@@ -88,6 +88,7 @@ LATIN_IME_CORE_SRC_FILES := \
         suggestion_results.cpp \
         suggestions_output_utils.cpp) \
     suggest/policyimpl/gesture/gesture_suggest_policy_factory.cpp \
+    suggest/policyimpl/gesture/glide_suggest.cpp \
     $(addprefix suggest/policyimpl/typing/, \
         scoring_params.cpp \
         typing_scoring.cpp \
@@ -100,6 +101,16 @@ LATIN_IME_CORE_SRC_FILES := \
         jni_data_utils.cpp \
         log_utils.cpp \
         time_keeper.cpp)
+
+# RCBBoard: glide typing recognition, see third_party/libswipetype/README.md
+LATIN_IME_CORE_SRC_FILES += \
+    $(addprefix third_party/libswipetype/src/, \
+        AdjacencyMap.cpp \
+        DictionaryLoader.cpp \
+        GestureEngine.cpp \
+        IdealPathGenerator.cpp \
+        PathProcessor.cpp \
+        Scorer.cpp)
 
 LATIN_IME_CORE_SRC_FILES_BACKWARD_V402 := \
     $(addprefix dictionary/structure/backward/v402/, \
