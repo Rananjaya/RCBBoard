@@ -62,10 +62,9 @@ android {
         // The release workflow still supplies both properties explicitly.
         versionCode = providers.gradleProperty("rcbboardVersionCode").orNull?.toInt() ?: 50101
         versionName = providers.gradleProperty("rcbboardVersionName").orNull ?: "5.1.1"
-        // RCBBoard: glide typing is off by default (see RcbFeatures.GLIDE_TYPING_ENABLED and
-        // docs/MAIN_MENU_AND_FEATURE_CONFIGURATION.md). Developers: change the default here or build with
-        // -PrcbboardGlideTyping=true. It can't be changed in the app.
-        val glideTypingEnabled = providers.gradleProperty("rcbboardGlideTyping").orNull?.toBoolean() ?: false
+        // RCBBoard: built-in glide typing (see RcbFeatures.GLIDE_TYPING_ENABLED and docs/glide-typing.md).
+        // Build with -PrcbboardGlideTyping=false to leave it out.
+        val glideTypingEnabled = providers.gradleProperty("rcbboardGlideTyping").orNull?.toBoolean() ?: true
         buildConfigField("boolean", "GLIDE_TYPING_ENABLED", glideTypingEnabled.toString())
         // RCBBoard: the Fret style's predictions on the keyboard (In-Letter, In-Column, flick up to insert), see
         // RcbFeatures.FRET_PREDICTIONS_ENABLED. On by default for personal and development builds; public releases

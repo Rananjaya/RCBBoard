@@ -108,13 +108,11 @@ class PackageIdTest(unittest.TestCase):
         self.assertIn(f"  APP_PACKAGE: {PRODUCTION_PACKAGE}\n", text)
         self.assertIn('--package "$APP_PACKAGE"', step(text, "Sign and verify APK"))
 
-    def test_release_build_disables_glide_typing(self):
-        # Production releases never include glide typing, whatever the build file default or environment says.
-        build = step(read("release.yml"), "Build universal release APK")
-        self.assertIn("-PrcbboardGlideTyping=false", build)
-        self.assertNotIn("-PrcbboardGlideTyping=true", read("release.yml"))
+    def test_release_build_includes_glide_typing(self):
+        # Built-in glide typing (libswipetype) is on by default and not turned off for releases.
+        self.assertNotIn("rcbboardGlideTyping", read("release.yml"))
         with open(APP_BUILD_FILE, encoding="utf-8") as f:
-            self.assertIn('gradleProperty("rcbboardGlideTyping").orNull?.toBoolean() ?: false', f.read())
+            self.assertIn('gradleProperty("rcbboardGlideTyping").orNull?.toBoolean() ?: true', f.read())
 
     def test_release_build_disables_fret_predictions(self):
         # Public releases never include the Fret predictions on the keys, whatever the build file default says,
@@ -223,7 +221,6 @@ class ReleaseTest(unittest.TestCase):
     def test_app_bundle_is_built_signed_and_only_published_in_the_release(self):
         build = step(self.text, "Build universal release APK")
         self.assertIn(":app:bundleRelease", build)
-        self.assertIn("-PrcbboardGlideTyping=false", build)
         # bundletool is pinned by version and checksum
         self.assertRegex(self.text, r'\n  BUNDLETOOL_VERSION: "\d+\.\d+\.\d+"\n')
         self.assertRegex(self.text, r"\n  BUNDLETOOL_SHA256: [0-9a-f]{64}\n")

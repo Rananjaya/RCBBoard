@@ -2,6 +2,7 @@
 package helium314.keyboard.latin.define
 
 import helium314.keyboard.latin.BuildConfig
+import java.util.Locale
 
 /**
  * RCBBoard features that developers switch on or off when building the app. Users can't change them:
@@ -10,24 +11,26 @@ import helium314.keyboard.latin.BuildConfig
  */
 object RcbFeatures {
     /**
-     * Glide (gesture) typing. False by default.
-     *
-     * Set by the GLIDE_TYPING_ENABLED build config field in app/build.gradle.kts: change the default
-     * there, or build with `-PrcbboardGlideTyping=true`.
-     *
-     * When false, no glide typing library is loaded (not the user-supplied one, not the system one),
-     * so JniUtils.sHaveGestureLib stays false. Glide typing then can't be switched on, and its settings,
-     * the gesture data screens and the "Load gesture typing library" option are not shown.
-     * The glide typing code itself is unchanged.
+     * Glide (gesture) typing with the built-in, open source recognition (third_party/libswipetype in the native code),
+     * see docs/glide-typing.md. True by default, set by the GLIDE_TYPING_ENABLED build config field in
+     * app/build.gradle.kts: build with `-PrcbboardGlideTyping=false` to turn it off.
+     * When false, JniUtils.sHaveGestureLib stays false: glide typing can't be switched on and its settings are hidden.
      */
     const val GLIDE_TYPING_ENABLED: Boolean = BuildConfig.GLIDE_TYPING_ENABLED
 
+    /** Languages with validated glide typing. Others work as before, without it. */
+    @JvmStatic
+    fun isGlideTypingSupported(locale: Locale): Boolean = locale.language == "en"
+
     /**
-     * Whether users may load a glide typing library from a file (Advanced settings).
-     * Only with glide typing enabled, and never in the nouserlib build type.
+     * Loading a closed source glide typing library from a file. Never: RCBBoard has its own recognition, and such
+     * a library would replace the whole dictionary engine.
      */
     @JvmStatic
-    fun isGestureLibraryLoadingEnabled(): Boolean = GLIDE_TYPING_ENABLED && BuildConfig.BUILD_TYPE != "nouserlib"
+    fun isGestureLibraryLoadingEnabled(): Boolean = false
+
+    /** HeliBoard's collection of swipes for a data set. Never: RCBBoard does not collect what is typed. */
+    const val GESTURE_DATA_GATHERING_ENABLED: Boolean = false
 
     /**
      * The Fret style's word predictions on the keyboard: In-Letter, In-Column and flicking up from a key to

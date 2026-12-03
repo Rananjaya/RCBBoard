@@ -1,59 +1,31 @@
 #include "swipetype/KeyboardLayout.h"
-#include <cmath>
+#include "swipetype/SwipeTypeTypes.h"
 #include <cfloat>
-#include <algorithm>
-#include <cctype>
+#include <cmath>
 
 namespace swipetype {
 
-int32_t KeyboardLayout::findNearestKey(float x, float y) const {
-    int32_t bestIndex = -1;
-    float bestDist = FLT_MAX;
-
+bool KeyboardLayout::normalize() {
+    // key pitch: smallest distance of two keys in a row, row pitch: smallest distance of two rows
+    float pitchX = FLT_MAX;
+    float pitchY = FLT_MAX;
     for (size_t i = 0; i < keys.size(); ++i) {
-        const KeyDescriptor& key = keys[i];
-        if (!key.isCharacterKey()) continue;
-
-        float dx = key.centerX - x;
-        float dy = key.centerY - y;
-        float dist = std::sqrt(dx * dx + dy * dy);
-
-        if (dist < bestDist) {
-            bestDist = dist;
-            bestIndex = static_cast<int32_t>(i);
+        for (size_t j = i + 1; j < keys.size(); ++j) {
+            if (!present[i] || !present[j]) continue;
+            const float dx = std::fabs(keys[i].x - keys[j].x);
+            const float dy = std::fabs(keys[i].y - keys[j].y);
+            if (dy < 1.0f) {
+                if (dx >= 1.0f) pitchX = std::fmin(pitchX, dx);
+            } else {
+                pitchY = std::fmin(pitchY, dy);
+            }
         }
     }
-
-    return bestIndex;
-}
-
-int32_t KeyboardLayout::findKeyByCodePoint(int32_t codePoint) const {
-    // Lowercase the search code point if ASCII uppercase
-    int32_t searchCp = codePoint;
-    if (searchCp >= 'A' && searchCp <= 'Z') {
-        searchCp = searchCp - 'A' + 'a';
-    }
-
-    for (size_t i = 0; i < keys.size(); ++i) {
-        int32_t kcp = keys[i].codePoint;
-        if (kcp >= 'A' && kcp <= 'Z') {
-            kcp = kcp - 'A' + 'a';
-        }
-        if (kcp == searchCp) {
-            return static_cast<int32_t>(i);
-        }
-    }
-    return -1;
-}
-
-bool KeyboardLayout::isValid() const {
-    if (keys.empty()) return false;
-    if (layoutWidth <= 0.0f || layoutHeight <= 0.0f) return false;
-
-    for (const auto& key : keys) {
-        if (key.isCharacterKey()) return true;
-    }
-    return false;
+    if (pitchX == FLT_MAX || pitchY == FLT_MAX) return false;
+    scaleX = 1.0f / pitchX;
+    scaleY = REFERENCE_ROW_HEIGHT / pitchY;
+    for (auto& key : keys) key = toLayout(key.x, key.y);
+    return true;
 }
 
 } // namespace swipetype

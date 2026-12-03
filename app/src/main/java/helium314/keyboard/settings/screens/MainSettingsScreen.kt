@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
+import helium314.keyboard.latin.define.RcbFeatures
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.settings.onboarding.Onboarding
 import kotlinx.coroutines.delay
@@ -103,7 +104,7 @@ fun MainSettingsScreen(
     ) {
         val enabledSubtypes = SubtypeSettings.getEnabledSubtypes(true)
         val ctx = LocalContext.current
-        val showGestureData = JniUtils.sHaveGestureLib && System.currentTimeMillis() < END_DATE_EPOCH_MILLIS + TWO_WEEKS_IN_MILLIS
+        val showGestureData = RcbFeatures.GESTURE_DATA_GATHERING_ENABLED && JniUtils.sHaveGestureLib && System.currentTimeMillis() < END_DATE_EPOCH_MILLIS + TWO_WEEKS_IN_MILLIS
         Scaffold(contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)) { innerPadding ->
             Column(
                 Modifier.verticalScroll(rememberScrollState()).then(Modifier.padding(innerPadding)).padding(bottom = 8.dp)

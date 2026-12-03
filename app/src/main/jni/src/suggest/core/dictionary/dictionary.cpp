@@ -26,7 +26,7 @@
 #include "suggest/core/session/dic_traverse_session.h"
 #include "suggest/core/suggest.h"
 #include "suggest/core/suggest_options.h"
-#include "suggest/policyimpl/gesture/gesture_suggest_policy_factory.h"
+#include "suggest/policyimpl/gesture/glide_suggest.h"
 #include "suggest/policyimpl/typing/typing_suggest_policy_factory.h"
 #include "utils/int_array_view.h"
 #include "utils/log_utils.h"
@@ -39,7 +39,7 @@ const int Dictionary::HEADER_ATTRIBUTE_BUFFER_SIZE = 32;
 Dictionary::Dictionary(JNIEnv *env, DictionaryStructureWithBufferPolicy::StructurePolicyPtr
         dictionaryStructureWithBufferPolicy)
         : mDictionaryStructureWithBufferPolicy(std::move(dictionaryStructureWithBufferPolicy)),
-          mGestureSuggest(new Suggest(GestureSuggestPolicyFactory::getGestureSuggestPolicy())),
+          mGestureSuggest(new GlideSuggest(mDictionaryStructureWithBufferPolicy.get())),
           mTypingSuggest(new Suggest(TypingSuggestPolicyFactory::getTypingSuggestPolicy())) {
     logDictionaryInfo(env);
 }
@@ -51,10 +51,18 @@ void Dictionary::getSuggestions(ProximityInfo *proximityInfo, DicTraverseSession
         SuggestionResults *const outSuggestionResults) const {
     TimeKeeper::setCurrentTime();
     traverseSession->init(this, ngramContext, suggestOptions);
-    const auto &suggest = suggestOptions->isGesture() ? mGestureSuggest : mTypingSuggest;
+    const SuggestInterface *const suggest = suggestOptions->isGesture()
+            ? static_cast<const SuggestInterface *>(mGestureSuggest.get()) : mTypingSuggest.get();
     suggest->getSuggestions(proximityInfo, traverseSession, xcoordinates,
             ycoordinates, times, pointerIds, inputCodePoints, inputSize,
             weightOfLangModelVsSpatialModel, outSuggestionResults);
+}
+
+Dictionary::~Dictionary() {}
+
+void Dictionary::prepareGlideTyping() const {
+    TimeKeeper::setCurrentTime();
+    mGestureSuggest->prepare();
 }
 
 Dictionary::NgramListenerForPrediction::NgramListenerForPrediction(
@@ -135,11 +143,13 @@ bool Dictionary::addUnigramEntry(const CodePointArrayView codePoints,
         return false;
     }
     TimeKeeper::setCurrentTime();
+    mGestureSuggest->invalidate();
     return mDictionaryStructureWithBufferPolicy->addUnigramEntry(codePoints, unigramProperty);
 }
 
 bool Dictionary::removeUnigramEntry(const CodePointArrayView codePoints) {
     TimeKeeper::setCurrentTime();
+    mGestureSuggest->invalidate();
     return mDictionaryStructureWithBufferPolicy->removeUnigramEntry(codePoints);
 }
 
@@ -158,6 +168,7 @@ bool Dictionary::updateEntriesForWordWithNgramContext(const NgramContext *const 
         const CodePointArrayView codePoints, const bool isValidWord,
         const HistoricalInfo historicalInfo) {
     TimeKeeper::setCurrentTime();
+    mGestureSuggest->invalidate();
     return mDictionaryStructureWithBufferPolicy->updateEntriesForWordWithNgramContext(ngramContext,
             codePoints, isValidWord, historicalInfo);
 }
@@ -169,6 +180,7 @@ bool Dictionary::flush(const char *const filePath) {
 
 bool Dictionary::flushWithGC(const char *const filePath) {
     TimeKeeper::setCurrentTime();
+    mGestureSuggest->invalidate();
     return mDictionaryStructureWithBufferPolicy->flushWithGC(filePath);
 }
 

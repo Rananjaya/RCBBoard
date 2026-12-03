@@ -325,6 +325,11 @@ static jint latinime_BinaryDictionary_getNextWord(JNIEnv *env, jclass clazz,
     return nextToken;
 }
 
+static void latinime_BinaryDictionary_prepareGlideTyping(JNIEnv *env, jclass clazz, jlong dict) {
+    const Dictionary *const dictionary = reinterpret_cast<Dictionary *>(dict);
+    if (dictionary) dictionary->prepareGlideTyping();
+}
+
 static void latinime_BinaryDictionary_getWordProperty(JNIEnv *env, jclass clazz,
         jlong dict, jintArray word, jboolean isBeginningOfSentence, jintArray outCodePoints,
         jbooleanArray outFlags, jintArray outProbabilityInfo, jobject outNgramPrevWordsArray,
@@ -688,6 +693,11 @@ static const JNINativeMethod sMethods[] = {
         const_cast<char *>("getNextWordNative"),
         const_cast<char *>("(JI[I[Z)I"),
         reinterpret_cast<void *>(latinime_BinaryDictionary_getNextWord)
+    },
+    {
+        const_cast<char *>("prepareGlideTypingNative"),
+        const_cast<char *>("(J)V"),
+        reinterpret_cast<void *>(latinime_BinaryDictionary_prepareGlideTyping)
     },
     {
         const_cast<char *>("addUnigramEntryNative"),

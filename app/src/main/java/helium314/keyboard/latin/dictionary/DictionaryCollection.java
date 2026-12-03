@@ -128,6 +128,11 @@ public final class DictionaryCollection extends Dictionary {
     }
 
     @Override
+    public void prepareGlideTyping() {
+        for (final Dictionary dictionary : mDictionaries) dictionary.prepareGlideTyping();
+    }
+
+    @Override
     public boolean isInitialized() {
         return !mDictionaries.isEmpty();
     }
