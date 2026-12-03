@@ -173,6 +173,8 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_ONE_HANDED_SCALE_PREFIX = "one_handed_mode_scale";
 
     public static final String PREF_SHOW_NUMBER_ROW = "show_number_row";
+    public static final String PREF_SHOW_COMMA_KEY = "show_comma_key";
+    public static final String PREF_SHOW_PERIOD_KEY = "show_period_key";
     /** RCBBoard: row of recent and popular emoji above the keys, see EmojiRow */
     public static final String PREF_SHOW_EMOJI_ROW = "show_emoji_row";
     public static final String PREF_SHOW_NUMBER_ROW_IN_SYMBOLS = "show_number_row_in_symbols";

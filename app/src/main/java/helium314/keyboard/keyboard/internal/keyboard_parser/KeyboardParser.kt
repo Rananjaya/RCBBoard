@@ -19,6 +19,7 @@ import helium314.keyboard.latin.define.DebugFlags
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.LayoutType
 import helium314.keyboard.latin.utils.POPUP_KEYS_LAYOUT
+import helium314.keyboard.keyboard.KeyboardMode
 import helium314.keyboard.keyboard.SoftStyle
 import helium314.keyboard.latin.utils.POPUP_KEYS_NUMBER
 import helium314.keyboard.latin.utils.replaceFirst
@@ -139,6 +140,7 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
         if (softStyle != null && element.takesFunctionalKeys)
             allFunctionalKeys.forEach { row -> row.replaceAll { key -> softStyle.keyWidth(key.label, key.width)?.let { key.copy(newWidth = it) } ?: key } }
         adjustBottomFunctionalRowAndBaseKeys(allFunctionalKeys, baseKeys)
+        hidePunctuationKeys(allFunctionalKeys)
 
         if (allFunctionalKeys.none { it.singleOrNull()?.isKeyPlaceholder() == true })
             // add a placeholder so splitAt does what we really want
@@ -290,6 +292,21 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
             }
         }
         baseKeys.add(mutableListOf())
+    }
+
+    /** RCBBoard: removes comma and period next to the space bar if the user turned them off, see settings for the exceptions */
+    private fun hidePunctuationKeys(allFunctionalKeys: MutableList<MutableList<KeyData>>) {
+        if (!params.mId.element.isAlphabet || params.mId.mode == KeyboardMode.URL || params.mId.mode == KeyboardMode.EMAIL) return
+        val settings = Settings.getValues()
+        val bottomRow = allFunctionalKeys.lastOrNull() ?: return
+        if (!settings.mShowsPeriodKey)
+            bottomRow.removeAll { it.label == KeyLabel.PERIOD || it.groupId == KeyData.GROUP_PERIOD }
+        if (settings.mShowsCommaKey) return
+        val comma = bottomRow.firstOrNull { it.label == KeyLabel.COMMA || it.groupId == KeyData.GROUP_COMMA } ?: return
+        bottomRow.remove(comma)
+        // Clear Keys: ?123 takes the place of the comma, in other styles the space bar gets wider
+        if (settings.mSoftStyle?.symbolKeyReplacesComma == true && comma.width > 0f)
+            bottomRow.replaceAll { if (it.label == KeyLabel.SYMBOL_ALPHA) it.copy(newWidth = it.width + comma.width) else it }
     }
 
     /**

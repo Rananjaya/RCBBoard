@@ -303,6 +303,9 @@
     <string name="language_and_layouts_title">Languages &amp; Layouts</string>
     <!-- Title of the setting to enable number row -->
     <string name="number_row">Number row</string>
+    <string name="show_comma_key">Show comma key</string>
+    <string name="show_period_key">Show period key</string>
+    <string name="show_punctuation_key_summary">Next to the space bar. Always shown with symbols and in email and web address fields.</string>
     <!-- Description of the settings to enable number row -->
     <string name="number_row_summary">Always show number row</string>
     <!-- Title of the setting to replace the top row in symbols layout with number row -->

@@ -72,6 +72,8 @@ fun PreferencesScreen(
             Settings.PREF_SHOW_NUMBER_ROW_HINTS else null,
         if (!prefs.getBoolean(Settings.PREF_SHOW_NUMBER_ROW, Settings.defaultShowNumberRow(prefs)))
             Settings.PREF_SHOW_NUMBER_ROW_IN_SYMBOLS else null,
+        Settings.PREF_SHOW_COMMA_KEY,
+        Settings.PREF_SHOW_PERIOD_KEY,
         Settings.PREF_SHOW_LANGUAGE_SWITCH_KEY,
         Settings.PREF_LANGUAGE_SWITCH_KEY,
         Settings.PREF_SHOW_EMOJI_KEY,
@@ -134,6 +136,12 @@ fun createPreferencesSettings(context: Context) = listOf(
     },
     Setting(context, Settings.PREF_SHOW_NUMBER_ROW, R.string.number_row, R.string.number_row_summary) {
         SwitchPreference(it, Settings.defaultShowNumberRow(LocalContext.current.prefs())) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_SHOW_COMMA_KEY, R.string.show_comma_key, R.string.show_punctuation_key_summary) {
+        SwitchPreference(it, Defaults.PREF_SHOW_COMMA_KEY) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_SHOW_PERIOD_KEY, R.string.show_period_key, R.string.show_punctuation_key_summary) {
+        SwitchPreference(it, Defaults.PREF_SHOW_PERIOD_KEY) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
     Setting(context, Settings.PREF_SHOW_NUMBER_ROW_IN_SYMBOLS, R.string.number_row_in_symbols) {
         SwitchPreference(it, Defaults.PREF_SHOW_NUMBER_ROW_IN_SYMBOLS) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }

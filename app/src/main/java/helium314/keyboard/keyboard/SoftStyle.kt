@@ -65,6 +65,9 @@ enum class SoftStyle(
             0xFF1E1E21.toInt(), 0xFF38383C.toInt(), 0xFFF5F5F5.toInt(), 0xFFDCDCE0.toInt(), 0xFF3D8DF0.toInt()),
     );
 
+    /** the wide 123 key of the reference, if the comma key is turned off */
+    val symbolKeyReplacesComma get() = this == CLEAR
+
     val radiusRatio = radius / width
     val horizontalGapRatio = horizontalGap / width
     /** half a gap of the side margin belongs to the outer key */
