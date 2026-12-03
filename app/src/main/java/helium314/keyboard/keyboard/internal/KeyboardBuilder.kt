@@ -5,6 +5,7 @@
  */
 package helium314.keyboard.keyboard.internal
 
+import helium314.keyboard.latin.utils.POPUP_KEYS_SYMBOLS
 import android.content.Context
 import android.content.res.Resources
 import android.util.Xml
@@ -74,6 +75,8 @@ open class KeyboardBuilder<KP : KeyboardParams>(protected val mContext: Context,
         mParams.mPopupKeyOrder.addAll(sv.mPopupKeyOrder)
         // add label source only if popup key type enabled
         sv.mPopupKeyHintOrder.forEach { if (it in sv.mPopupKeyOrder) mParams.mPopupKeyHintOrder.add(it) }
+        // RCBBoard: the symbols are part of the Soft Keys style
+        if (sv.mIsSoftStyle && POPUP_KEYS_SYMBOLS !in mParams.mPopupKeyHintOrder) mParams.mPopupKeyHintOrder.add(POPUP_KEYS_SYMBOLS)
     }
 
     // todo: remnant of old parser, replace it if reasonably simple

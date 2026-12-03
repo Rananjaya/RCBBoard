@@ -79,6 +79,8 @@ public class KeyboardView extends View {
     @Nullable private MechanicalLighting mMechanicalLighting;
     /** RCBBoard Retro style: the Mechanical keycaps without light, with coloured globe, comma, period and enter keys */
     private final boolean mRetro;
+    /** RCBBoard Soft Keys style, see SoftKeys */
+    private final boolean mSoft;
     @Nullable private final Drawable mRetroGlobeBackground;
     @Nullable private final Drawable mRetroPunctuationBackground;
     @NonNull private final MechanicalKeycaps mMechanicalKeycaps;
@@ -143,6 +145,7 @@ public class KeyboardView extends View {
         mFretPredictionRenderer = RcbFeatures.FRET_PREDICTIONS_ENABLED && mFretGeometry ? new FretPredictionRenderer() : null;
         mFretMicHint = mFretGeometry ? ContextCompat.getDrawable(context, R.drawable.ic_rcb_classic_hint_mic) : null;
         mFretHideHint = mFretGeometry ? ContextCompat.getDrawable(context, R.drawable.ic_rcb_classic_hint_hide) : null;
+        mSoft = KeyboardTheme.STYLE_SOFT.equals(mColors.getThemeStyle()) && this instanceof MainKeyboardView;
         mRetro = KeyboardTheme.STYLE_RETRO.equals(mColors.getThemeStyle()) && this instanceof MainKeyboardView;
         // Retro gets lighting that is always off (see MechanicalLighting.create), so it draws the same keycaps
         mMechanicalLighting = (mRetro || KeyboardTheme.STYLE_MECHANICAL.equals(mColors.getThemeStyle())) && this instanceof MainKeyboardView
@@ -153,6 +156,8 @@ public class KeyboardView extends View {
         mMechanicalKeycaps = MechanicalKeycaps.current(context);
         if (mFretGeometry) // light tiles for letters, space, comma and period, dark for the other functional keys
             mKeyBackground = new FretKeyDrawable(false);
+        else if (mSoft)
+            mKeyBackground = new SoftKeyDrawable(getResources(), mColors.get(ColorType.KEY_BACKGROUND));
         else if (mRetro)
             mKeyBackground = new RetroKeyDrawable(getResources(), RetroCap.WHITE);
         else if (mMechanicalLighting != null)
@@ -167,6 +172,9 @@ public class KeyboardView extends View {
         if (mFretGeometry) {
             mFunctionalKeyBackground = new FretKeyDrawable(true);
             mSpacebarBackground = new FretKeyDrawable(false);
+        } else if (mSoft) {
+            mFunctionalKeyBackground = new SoftKeyDrawable(getResources(), mColors.get(ColorType.FUNCTIONAL_KEY_BACKGROUND));
+            mSpacebarBackground = new SoftKeyDrawable(getResources(), mColors.get(ColorType.KEY_BACKGROUND));
         } else if (mRetro) {
             mFunctionalKeyBackground = new RetroKeyDrawable(getResources(), RetroCap.SLATE);
             mSpacebarBackground = new RetroKeyDrawable(getResources(), RetroCap.WHITE);
@@ -179,6 +187,8 @@ public class KeyboardView extends View {
         }
         if (mFretGeometry)
             mActionKeyBackground = new FretKeyDrawable(true);
+        else if (mSoft)
+            mActionKeyBackground = new SoftKeyDrawable(getResources(), mColors.get(ColorType.FUNCTIONAL_KEY_BACKGROUND));
         else if (mRetro)
             mActionKeyBackground = new RetroKeyDrawable(getResources(), RetroCap.BLUE);
         else if (mMechanicalLighting != null)
@@ -374,6 +384,10 @@ public class KeyboardView extends View {
     /** keycap styles: capital letters are drawn this much smaller than lower case ones */
     private static final float CAPITAL_LABEL_SCALE = 0.85f;
 
+    protected boolean isSoftStyle() {
+        return mSoft;
+    }
+
     /** RCBBoard Mechanical: typeface for all labels (letters, numbers, symbols, space bar), null to keep the normal one */
     @Nullable
     protected Typeface mechanicalTypeface() {
@@ -463,7 +477,7 @@ public class KeyboardView extends View {
         float pressOffset = 0f;
         if (!key.isSpacer()) {
             // RCB Classic: comma and period have the light letter tile, like on the BlackBerry Z30
-            final boolean lightFunctional = mFretGeometry && (key.getCode() == ',' || key.getCode() == '.');
+            final boolean lightFunctional = (mFretGeometry || mSoft) && (key.getCode() == ',' || key.getCode() == '.');
             Drawable background = key.selectBackgroundDrawable(mKeyBackground,
                     lightFunctional ? mKeyBackground : mFunctionalKeyBackground, mSpacebarBackground, mActionKeyBackground);
             // Retro: the globe key is orange, comma and period are red
@@ -477,6 +491,10 @@ public class KeyboardView extends View {
                 mMechanicalLegendColor = mMechanicalLighting.getRgbLettering() ? mMechanicalKeycaps.legendColor(light) : 0;
             }
             onDrawKeyBackground(key, canvas, background);
+            if (mSoft) {
+                mMechanicalHintInsetX = key.getDrawWidth() * SoftKeys.HINT_INSET_X;
+                mMechanicalHintInsetY = key.getHeight() * SoftKeys.HINT_INSET_Y;
+            }
             if (background instanceof Keycap cap && mMechanicalLighting != null) {
                 // read after drawing: both depend on the key size, which drawing sets
                 mMechanicalContentCenterY = cap.getFaceCenterY();
@@ -548,7 +566,7 @@ public class KeyboardView extends View {
             // Mechanical: slightly smaller letters, so they sit on the keycap's top surface like real legends
             // keycap styles: capital letters (shift) a little smaller, so they sit on the cap like the lower case ones
             final boolean capital = mMechanicalLighting != null && label.length() == 1 && Character.isUpperCase(label.charAt(0));
-            final float labelScale = (mRetro ? RETRO_LABEL_SCALE : mMechanicalLighting != null ? MECHANICAL_LABEL_SCALE : 1f)
+            final float labelScale = (mSoft ? SoftKeys.labelScale(label) : mRetro ? RETRO_LABEL_SCALE : mMechanicalLighting != null ? MECHANICAL_LABEL_SCALE : 1f)
                     * (capital ? CAPITAL_LABEL_SCALE : 1f);
             paint.setTextSize(key.selectTextSize(params) * mFontSizeMultiplier * labelScale);
             final float labelCharHeight = TypefaceUtils.getReferenceCharHeight(paint);
@@ -620,9 +638,9 @@ public class KeyboardView extends View {
         Drawable hintIcon = (keyboard == null || !mShowsHints || hintLabel != null) ? null
                         : key.getHintIcon(keyboard.mIconsSet, params.mAnimAlpha);
         if (hintLabel != null && mShowsHints) {
-            paint.setTextSize(key.selectHintTextSize(params) * mHintFontSizeMultiplier);
+            paint.setTextSize(key.selectHintTextSize(params) * mHintFontSizeMultiplier * (mSoft ? SoftKeys.HINT_SCALE : 1f));
             paint.setColor(key.selectHintTextColor(params));
-            paint.setTypeface(KeyboardTypeface.resolve(hintLabel, Typeface.DEFAULT_BOLD));
+            paint.setTypeface(KeyboardTypeface.resolve(hintLabel, mSoft ? Typeface.DEFAULT : Typeface.DEFAULT_BOLD));
             blendAlpha(paint, params.mAnimAlpha);
             final float labelCharHeight = TypefaceUtils.getReferenceCharHeight(paint);
             final float labelCharWidth = TypefaceUtils.getReferenceCharWidth(paint);
@@ -717,6 +735,8 @@ public class KeyboardView extends View {
             setKeyIconColor(key, icon, keyboard);
             if (mMechanicalLighting != null && key.hasActionKeyBackground())
                 icon.setColorFilter(mRetro ? RetroCap.ACTION_ICON : mMechanicalLighting.accent(), PorterDuff.Mode.SRC_IN); // enter icon lit like the reference
+            else if (mSoft && key.hasActionKeyBackground())
+                icon.setColorFilter(mColors.get(ColorType.KEY_TEXT), PorterDuff.Mode.SRC_IN);
             else if (mMechanicalLegendColor != 0)
                 icon.setColorFilter(mMechanicalLegendColor, PorterDuff.Mode.SRC_IN);
             drawIcon(canvas, icon, iconX, iconY, iconWidth, iconHeight);

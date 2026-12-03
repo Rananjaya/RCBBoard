@@ -130,6 +130,7 @@ public class SettingsValues {
     public final float mKeyboardHeightScale;
     /** RCBBoard: RCB Classic style has its own BlackBerry 10 inspired default keyboard height */
     public final boolean mIsRcbClassicStyle;
+    public final boolean mIsSoftStyle;
     // RCBBoard: Mechanical style
     public final boolean mIsMechanicalStyle;
     public final boolean mMechanicalKeypressAnimation;
@@ -216,12 +217,12 @@ public class SettingsValues {
         mLanguageSwitchKeyToOtherImes = languagePref.equals("input_method") || languagePref.equals("both");
         mLanguageSwitchKeyToOtherSubtypes = mIsLocked || languagePref.equals("internal") || languagePref.equals("both");
         mShowsLanguageSwitchKey = prefs.getBoolean(Settings.PREF_SHOW_LANGUAGE_SWITCH_KEY, Defaults.PREF_SHOW_LANGUAGE_SWITCH_KEY);
-        mShowsNumberRow = prefs.getBoolean(Settings.PREF_SHOW_NUMBER_ROW, Defaults.PREF_SHOW_NUMBER_ROW);
+        mShowsNumberRow = prefs.getBoolean(Settings.PREF_SHOW_NUMBER_ROW, Settings.defaultShowNumberRow(prefs));
         mShowsEmojiRow = prefs.getBoolean(Settings.PREF_SHOW_EMOJI_ROW, Defaults.PREF_SHOW_EMOJI_ROW);
         mShowsNumberRowInSymbols = prefs.getBoolean(Settings.PREF_SHOW_NUMBER_ROW_IN_SYMBOLS, Defaults.PREF_SHOW_NUMBER_ROW_IN_SYMBOLS);
         mLocalizedNumberRow = SubtypeUtilsKt.getHasLocalizedNumberRow(selectedSubtype, prefs);
         mShowNumberRowHints = prefs.getBoolean(Settings.PREF_SHOW_NUMBER_ROW_HINTS, Defaults.PREF_SHOW_NUMBER_ROW_HINTS);
-        mShowsHints = prefs.getBoolean(Settings.PREF_SHOW_HINTS, Defaults.PREF_SHOW_HINTS);
+        mShowsHints = prefs.getBoolean(Settings.PREF_SHOW_HINTS, Settings.defaultShowHints(prefs));
         mShowsPopupHints = prefs.getBoolean(Settings.PREF_SHOW_POPUP_HINTS, Defaults.PREF_SHOW_POPUP_HINTS);
         mShowTldPopupKeys = prefs.getBoolean(Settings.PREF_SHOW_TLD_POPUP_KEYS, Defaults.PREF_SHOW_TLD_POPUP_KEYS);
         mSpaceForLangChange = prefs.getBoolean(Settings.PREF_SPACE_TO_CHANGE_LANG, Defaults.PREF_SPACE_TO_CHANGE_LANG);
@@ -305,6 +306,7 @@ public class SettingsValues {
         mFloatingWidth = SettingsKt.readFloatingWidth(context);
         mFloatingHeight = mIsFloatingKeyboard ? SettingsKt.readFloatingHeight(context) : 0;
         mKeyboardHeightScale = mIsFloatingKeyboard ? 1f : Settings.readHeightScale(prefs, isLandscape, isFolded);
+        mIsSoftStyle = KeyboardTheme.STYLE_SOFT.equals(prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE));
         mIsRcbClassicStyle = KeyboardTheme.STYLE_RCB_CLASSIC.equals(prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE));
         mIsMechanicalStyle = KeyboardTheme.STYLE_MECHANICAL.equals(prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE));
         mMechanicalKeypressAnimation = prefs.getBoolean(Settings.PREF_MECHANICAL_KEYPRESS_ANIMATION, Defaults.PREF_MECHANICAL_KEYPRESS_ANIMATION);

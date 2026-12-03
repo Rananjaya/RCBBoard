@@ -78,8 +78,8 @@ fun AppearanceScreen(
     val mechanical = style == KeyboardTheme.STYLE_MECHANICAL
     val lighting = MechanicalLighting.Mode.fromPref(prefs.getString(Settings.PREF_MECHANICAL_LIGHTING, Defaults.PREF_MECHANICAL_LIGHTING))
     val ownBackground = MechanicalBackground.fromPref(prefs.getString(Settings.PREF_MECHANICAL_BACKGROUND, Defaults.PREF_MECHANICAL_BACKGROUND)) == MechanicalBackground.CUSTOM
-    // styles with fixed colours: Fret, Mechanical and Retro (the Mechanical keycaps without light)
-    val rcbClassic = style == KeyboardTheme.STYLE_RCB_CLASSIC || mechanical || style == KeyboardTheme.STYLE_RETRO
+    // styles with fixed colours
+    val rcbClassic = style == KeyboardTheme.STYLE_RCB_CLASSIC || mechanical || style == KeyboardTheme.STYLE_RETRO || style == KeyboardTheme.STYLE_SOFT
     val items = listOf(
         R.string.settings_screen_theme,
         Settings.PREF_THEME_STYLE,
@@ -106,7 +106,7 @@ fun AppearanceScreen(
         Settings.PREF_ACCENT_SHIFTED_ICON,
         Settings.PREF_CUSTOM_ICON_NAMES,
         if (!rcbClassic) Settings.PREF_THEME_KEY_BORDERS else null,
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && !rcbClassic)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && (!rcbClassic || style == KeyboardTheme.STYLE_SOFT))
             Settings.PREF_THEME_DAY_NIGHT else null,
         if (!rcbClassic) Settings.PREF_THEME_COLORS else null,
         if (dayNightMode && !rcbClassic) Settings.PREF_THEME_COLORS_NIGHT else null,
@@ -122,7 +122,7 @@ fun AppearanceScreen(
             || prefs.getBoolean(Settings.PREF_ENABLE_SPLIT_KEYBOARD_FOLDED_LANDSCAPE, Defaults.PREF_ENABLE_SPLIT_KEYBOARD)
             )
             Settings.PREF_SPLIT_SPACER_SCALE_PREFIX else null,
-        if (mechanical || style == KeyboardTheme.STYLE_RETRO || prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS) && !rcbClassic)
+        if (mechanical || style == KeyboardTheme.STYLE_RETRO || style == KeyboardTheme.STYLE_SOFT || prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS) && !rcbClassic)
             Settings.PREF_KEY_GAP_SCALE_PREFIX else null,
         Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX,
         Settings.PREF_BOTTOM_ROW_SCALE_PREFIX,
@@ -131,7 +131,7 @@ fun AppearanceScreen(
         Settings.PREF_SPACE_BAR_TEXT,
         SettingsWithoutKey.CUSTOM_FONT,
         Settings.PREF_FONT_SCALE,
-        if (prefs.getBoolean(Settings.PREF_SHOW_HINTS, Defaults.PREF_SHOW_HINTS)) Settings.PREF_HINT_FONT_SCALE else null,
+        if (prefs.getBoolean(Settings.PREF_SHOW_HINTS, Settings.defaultShowHints(prefs))) Settings.PREF_HINT_FONT_SCALE else null,
         SettingsWithoutKey.CUSTOM_EMOJI_FONT,
         Settings.PREF_EMOJI_FONT_SCALE,
         if (prefs.getFloat(Settings.PREF_EMOJI_FONT_SCALE, Defaults.PREF_EMOJI_FONT_SCALE) != 1f)
@@ -154,6 +154,7 @@ private fun styleThumbnail(style: String) = when (style) {
     KeyboardTheme.STYLE_RCB_CLASSIC -> R.drawable.style_preview_rcb_classic
     KeyboardTheme.STYLE_MECHANICAL -> R.drawable.style_preview_mechanical
     KeyboardTheme.STYLE_RETRO -> R.drawable.style_preview_retro
+    KeyboardTheme.STYLE_SOFT -> R.drawable.style_preview_soft
     else -> null
 }
 

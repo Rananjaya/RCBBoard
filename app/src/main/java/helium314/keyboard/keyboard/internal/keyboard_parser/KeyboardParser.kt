@@ -19,6 +19,7 @@ import helium314.keyboard.latin.define.DebugFlags
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.LayoutType
 import helium314.keyboard.latin.utils.POPUP_KEYS_LAYOUT
+import helium314.keyboard.keyboard.SoftKeys
 import helium314.keyboard.latin.utils.POPUP_KEYS_NUMBER
 import helium314.keyboard.latin.utils.replaceFirst
 import helium314.keyboard.latin.utils.splitAt
@@ -78,6 +79,12 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
         if (heightRescale != 1f) {
             keysInRows.forEach { row -> row.forEach { it.mHeight *= heightRescale } }
         }
+        if (Settings.getValues().mIsSoftStyle && params.mId.element.isAlphaOrSymbol && params.mId.numberRowEnabled) {
+            // RCBBoard Soft Keys: the number row is lower than the other rows
+            val numberRowIndex = if (params.mId.emojiRowKeys != null) 1 else 0
+            val (numberRowScale, rowScale) = SoftKeys.rowScales(keysInRows.size)
+            keysInRows.forEachIndexed { i, row -> row.forEach { it.mHeight *= if (i == numberRowIndex) numberRowScale else rowScale } }
+        }
         // rescale without changing keyboard height
         if (params.mId.element.takesFunctionalKeys) {
             val bottomRowScale = Settings.getValues().mBottomRowScale
@@ -107,7 +114,11 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
         if (element.isAlphaOrSymbol && params.mId.numberRowEnabled) {
             val newLabelFlags = defaultLabelFlags or
                     if (Settings.getValues().mShowNumberRowHints) 0 else Key.LABEL_FLAGS_DISABLE_HINT_LABEL
-            baseKeys.add(0, numberRow.mapTo(mutableListOf()) { it.copy(newLabelFlags = newLabelFlags) })
+            baseKeys.add(0, numberRow.mapIndexedTo(mutableListOf()) { i, key ->
+                val digit = if (Settings.getValues().mIsSoftStyle) SoftKeys.digitLabel(key.label, i) else key.label
+                if (digit == key.label) key.copy(newLabelFlags = newLabelFlags)
+                else key.copy(newLabel = digit, newCode = KeyCode.UNSPECIFIED, newLabelFlags = newLabelFlags)
+            })
         }
         // RCBBoard: emoji row on top (above the number row), see EmojiRow
         val emojiRowKeys = params.mId.emojiRowKeys
@@ -123,6 +134,14 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
         val allFunctionalKeys = LayoutParser.parseLayout(LayoutType.FUNCTIONAL, params, context)
         if (Settings.getValues().mIsRcbClassicStyle && element.takesFunctionalKeys)
             applyRcbClassicKeyWidths(allFunctionalKeys)
+        if (Settings.getValues().mIsSoftStyle && element.takesFunctionalKeys)
+            allFunctionalKeys.forEach { row ->
+                row.replaceAll {
+                    if ((it.label == KeyLabel.SHIFT || it.label == KeyLabel.DELETE) && it.width == RCB_CLASSIC_DEFAULT_WIDE_KEY)
+                        it.copy(newWidth = SoftKeys.SHIFT_WIDTH)
+                    else it
+                }
+            }
         adjustBottomFunctionalRowAndBaseKeys(allFunctionalKeys, baseKeys)
 
         if (allFunctionalKeys.none { it.singleOrNull()?.isKeyPlaceholder() == true })
@@ -338,6 +357,10 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
     }
 
     private fun addSymbolPopupKeys(baseKeys: MutableList<MutableList<KeyData>>) {
+        if (Settings.getValues().mIsSoftStyle && baseKeys.map { it.size } == SoftKeys.SYMBOLS.map { it.size }) {
+            baseKeys.forEachIndexed { i, row -> row.forEachIndexed { j, key -> key.popup.symbol = SoftKeys.SYMBOLS[i][j] } }
+            return
+        }
         val layout = LayoutParser.parseLayout(LayoutType.SYMBOLS, params, context)
         layout.forEachIndexed { i, row ->
             val baseRow = baseKeys.getOrNull(i) ?: return@forEachIndexed
