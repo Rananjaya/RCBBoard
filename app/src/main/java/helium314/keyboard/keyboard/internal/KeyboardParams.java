@@ -16,6 +16,7 @@ import androidx.annotation.Nullable;
 
 import helium314.keyboard.keyboard.Key;
 import helium314.keyboard.keyboard.KeyboardId;
+import helium314.keyboard.keyboard.SoftKeys;
 import helium314.keyboard.keyboard.internal.keyboard_parser.LocaleKeyboardInfos;
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
 import helium314.keyboard.latin.R;
@@ -232,6 +233,15 @@ public class KeyboardParams {
                     R.styleable.Keyboard_keyboardRightPadding, width, width, 0)
                     * sv.mSidePaddingScale);
 
+            final boolean soft = sv.mIsSoftStyle && attr == null;
+            if (soft) { // RCBBoard Soft Keys: the padding and gaps of the style
+                final int side = Math.round(SoftKeys.SIDE_PADDING_RATIO * width);
+                mLeftPadding += side;
+                mRightPadding += side;
+                mTopPadding = Math.round(SoftKeys.verticalPaddingRatio(sv.mShowsNumberRow) * height);
+                mBottomPadding = Math.round(mTopPadding * sv.mBottomPaddingScale);
+            }
+
             mBaseWidth = mOccupiedWidth - mLeftPadding - mRightPadding;
             final float defaultKeyWidthFactor = context.getResources().getInteger(R.integer.config_screen_metrics) > 2 ? 0.9f : 1f;
             final float alphaSymbolKeyWidth = keyAttr.getFraction(R.styleable.Keyboard_Key_keyWidth,
@@ -240,10 +250,10 @@ public class KeyboardParams {
             mDefaultAbsoluteKeyWidth = (int) (mDefaultKeyWidth * mBaseWidth);
             mAbsolutePopupKeyWidth = (int) (alphaSymbolKeyWidth * mBaseWidth);
 
-            mRelativeHorizontalGap = keyboardAttr.getFraction(
-                    R.styleable.Keyboard_horizontalGap, 1, 1, 0) * sv.mKeyGapScale;
-            mRelativeVerticalGap = keyboardAttr.getFraction(
-                    R.styleable.Keyboard_verticalGap, 1, 1, 0) * sv.mKeyGapScale;
+            mRelativeHorizontalGap = (soft ? SoftKeys.HORIZONTAL_GAP_RATIO : keyboardAttr.getFraction(
+                    R.styleable.Keyboard_horizontalGap, 1, 1, 0)) * sv.mKeyGapScale;
+            mRelativeVerticalGap = (soft ? SoftKeys.verticalGapRatio(sv.mShowsNumberRow) : keyboardAttr.getFraction(
+                    R.styleable.Keyboard_verticalGap, 1, 1, 0)) * sv.mKeyGapScale;
             mHorizontalGap = (int) (mRelativeHorizontalGap * width);
             mVerticalGap = (int) (mRelativeVerticalGap * height);
 

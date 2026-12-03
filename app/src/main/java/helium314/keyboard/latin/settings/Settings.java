@@ -22,6 +22,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
+import helium314.keyboard.keyboard.KeyboardTheme;
 import helium314.keyboard.compat.ConfigurationCompatKt;
 import helium314.keyboard.keyboard.KeyboardActionListener;
 import helium314.keyboard.keyboard.MechanicalLighting;
@@ -536,6 +537,19 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public boolean readShowToolbarOnly() {
         return mSettingsValues.mHasHardwareKeyboard
             && mPrefs.getBoolean(PREF_SHOW_ONLY_TOOLBAR_WITH_HARDWARE_KEYBOARD, Defaults.PREF_SHOW_ONLY_TOOLBAR_WITH_HARDWARE_KEYBOARD);
+    }
+
+    /** the number row and key hints are part of the Soft Keys style, so they are on there until the user turns them off */
+    public static boolean defaultShowNumberRow(final SharedPreferences prefs) {
+        return Defaults.PREF_SHOW_NUMBER_ROW || isSoftStyle(prefs);
+    }
+
+    public static boolean defaultShowHints(final SharedPreferences prefs) {
+        return Defaults.PREF_SHOW_HINTS || isSoftStyle(prefs);
+    }
+
+    private static boolean isSoftStyle(final SharedPreferences prefs) {
+        return KeyboardTheme.STYLE_SOFT.equals(prefs.getString(PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE));
     }
 
     @Nullable public static Drawable readUserBackgroundImage(final Context context, final boolean night) {

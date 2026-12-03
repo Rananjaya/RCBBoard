@@ -12,7 +12,7 @@ import helium314.keyboard.latin.common.Constants.Separators
 const val POPUP_KEYS_NUMBER = "number"
 private const val POPUP_KEYS_LANGUAGE_PRIORITY = "language_priority"
 const val POPUP_KEYS_LAYOUT = "layout"
-private const val POPUP_KEYS_SYMBOLS = "symbols"
+const val POPUP_KEYS_SYMBOLS = "symbols"
 private const val POPUP_KEYS_LANGUAGE = "language"
 // RCBBoard: hints only show the numbers on the top row (q to p); the other sources can be turned on in Hint source
 const val POPUP_KEYS_LABEL_DEFAULT = POPUP_KEYS_NUMBER + Separators.KV + true + Separators.ENTRY + POPUP_KEYS_LANGUAGE_PRIORITY +

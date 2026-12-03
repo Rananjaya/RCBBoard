@@ -20,6 +20,7 @@ import android.view.WindowManager;
 import android.view.WindowMetrics;
 
 import helium314.keyboard.keyboard.FretPredictions;
+import helium314.keyboard.keyboard.SoftKeys;
 import helium314.keyboard.latin.R;
 import helium314.keyboard.latin.settings.SettingsValues;
 
@@ -74,6 +75,8 @@ public final class ResourceUtils {
         if (settingsValues.mIsFloatingKeyboard) {
             return settingsValues.mFloatingHeight;
         }
+        if (settingsValues.mIsSoftStyle && isRcbClassicProportionalHeight(res)) // the measures of the style, on phones in portrait
+            return (int) (res.getDisplayMetrics().widthPixels * SoftKeys.heightToWidth(settingsValues.mShowsNumberRow) * settingsValues.mKeyboardHeightScale);
         int defaultKeyboardHeight = getDefaultKeyboardHeight(res, settingsValues.mShowsNumberRow, settingsValues.mIsRcbClassicStyle);
         return (int)(defaultKeyboardHeight * settingsValues.mKeyboardHeightScale);
     }

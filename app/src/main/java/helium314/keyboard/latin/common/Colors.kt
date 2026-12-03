@@ -390,6 +390,8 @@ class DefaultColors (
     private var keyboardBackground: Drawable? = null,
     /** background of popup keys and key previews, if [adjustedBackground] would not fit [keyText] */
     private val popupBackground: Int? = null,
+    /** background of toolbar and suggestions, if different from [background] */
+    private val stripColor: Int? = null,
 ) : Colors {
     override val hasBackgroundImage get() = keyboardBackground != null
     private val navBar: Int
@@ -443,7 +445,7 @@ class DefaultColors (
             pressedStripElementBackground = if (isDarkColor(background)) 0x22ffffff // assume background is similar to the background color
                 else 0x11000000
         } else if (hasKeyBorders) {
-            stripBackground = background
+            stripBackground = stripColor ?: background
             pressedStripElementBackground = adjustedBackground
         } else {
             stripBackground = adjustedBackground
@@ -508,7 +510,7 @@ class DefaultColors (
         MORE_SUGGESTIONS_WORD_BACKGROUND, MAIN_BACKGROUND -> background
         KEY_BACKGROUND -> keyBackground
         ACTION_KEY_POPUP_KEYS_BACKGROUND -> if (themeStyle == STYLE_HOLO) adjustedBackground else accent
-        STRIP_BACKGROUND -> if (!hasKeyBorders && themeStyle == STYLE_MATERIAL) adjustedBackground else background
+        STRIP_BACKGROUND -> stripColor ?: if (!hasKeyBorders && themeStyle == STYLE_MATERIAL) adjustedBackground else background
         NAVIGATION_BAR -> navBar
         SUGGESTION_AUTO_CORRECT, EMOJI_CATEGORY, TOOL_BAR_KEY, TOOL_BAR_EXPAND_KEY, ONE_HANDED_MODE_BUTTON -> suggestionText
         MORE_SUGGESTIONS_HINT, SUGGESTED_WORD, SUGGESTION_TYPED_WORD, SUGGESTION_VALID_WORD -> adjustedSuggestionText
