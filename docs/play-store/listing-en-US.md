@@ -48,7 +48,7 @@ YOUR KEYBOARD, YOUR WAY
 • Dynamic colours that match your phone's wallpaper (Android 12 and newer)
 • Custom colours, key borders, keyboard height, number row and one-handed mode
 • Clipboard history, emoji, symbols and a customisable toolbar
-• Glide typing is not included
+• Glide typing for English (UK and US), built in and fully offline
 
 PRIVATE BY DESIGN
 • No internet permission: RCBBoard cannot send what you type anywhere
