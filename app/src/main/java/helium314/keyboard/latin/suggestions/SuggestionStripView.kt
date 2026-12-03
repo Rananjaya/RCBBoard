@@ -34,7 +34,7 @@ import androidx.core.view.isVisible
 import helium314.keyboard.event.HapticEvent
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.MechanicalStrip
-import helium314.keyboard.keyboard.SoftColors
+import helium314.keyboard.keyboard.SoftStyle
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.AudioAndHapticFeedbackManager
@@ -553,20 +553,24 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         pinnedKeys.addView(copy)
     }
 
+    /** the style with grey circles behind the toolbar icons, if it is used */
+    private val softStyle get() = Settings.getValues().mSoftStyle?.takeIf { it.hasToolbarButtons }
+
     private fun setupKey(view: ImageButton, colors: Colors) {
+        val softStyle = softStyle
         view.setOnClickListener(this)
         view.setOnLongClickListener(this)
         (view.layoutParams as LinearLayout.LayoutParams).weight = 1f
         colors.setColor(view, ColorType.TOOL_BAR_KEY)
         if (mechanical != null) mechanical.style(view)
-        else if (Settings.getValues().mIsSoftStyle) view.background = softButton()
+        else if (softStyle != null) view.background = softButton(softStyle)
         else colors.setBackground(view, ColorType.STRIP_BACKGROUND)
     }
 
     /** RCBBoard Soft Keys: grey circle behind a toolbar icon */
-    private fun softButton(): Drawable {
+    private fun softButton(softStyle: SoftStyle): Drawable {
         val size = 32.dpToPx(resources)
-        val soft = SoftColors.entries.first { it.toolbar == Settings.getValues().mColors.get(ColorType.STRIP_BACKGROUND) }
+        val soft = softStyle.colors(true).takeIf { it.toolbar == Settings.getValues().mColors.get(ColorType.STRIP_BACKGROUND) } ?: softStyle.colors(false)
         val circle = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(soft.toolbarButton) }
         return LayerDrawable(arrayOf(circle)).apply {
             setLayerSize(0, size, size)
@@ -576,9 +580,10 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
 
     /** marks a toolbar key whose copy is in the pinned keys */
     private fun setPinnedLook(view: View, pinned: Boolean) {
+        val softStyle = softStyle
         when {
             mechanical != null -> mechanical.style(view, pinned)
-            !pinned && Settings.getValues().mIsSoftStyle -> view.background = softButton()
+            !pinned && softStyle != null -> view.background = softButton(softStyle)
             pinned -> view.background = enabledToolKeyBackground
             else -> view.background = defaultToolbarBackground.constantState?.newDrawable(resources)
         }

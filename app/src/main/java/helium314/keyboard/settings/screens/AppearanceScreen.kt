@@ -29,6 +29,7 @@ import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.FretPredictions
 import helium314.keyboard.latin.define.RcbFeatures
 import helium314.keyboard.keyboard.KeyboardTheme
+import helium314.keyboard.keyboard.SoftStyle
 import helium314.keyboard.keyboard.MechanicalKeycaps
 import helium314.keyboard.keyboard.MechanicalLighting
 import helium314.keyboard.keyboard.MechanicalRgb
@@ -79,7 +80,7 @@ fun AppearanceScreen(
     val lighting = MechanicalLighting.Mode.fromPref(prefs.getString(Settings.PREF_MECHANICAL_LIGHTING, Defaults.PREF_MECHANICAL_LIGHTING))
     val ownBackground = MechanicalBackground.fromPref(prefs.getString(Settings.PREF_MECHANICAL_BACKGROUND, Defaults.PREF_MECHANICAL_BACKGROUND)) == MechanicalBackground.CUSTOM
     // styles with fixed colours
-    val rcbClassic = style == KeyboardTheme.STYLE_RCB_CLASSIC || mechanical || style == KeyboardTheme.STYLE_RETRO || style == KeyboardTheme.STYLE_SOFT
+    val rcbClassic = style == KeyboardTheme.STYLE_RCB_CLASSIC || mechanical || style == KeyboardTheme.STYLE_RETRO || SoftStyle.of(style) != null
     val items = listOf(
         R.string.settings_screen_theme,
         Settings.PREF_THEME_STYLE,
@@ -106,7 +107,7 @@ fun AppearanceScreen(
         Settings.PREF_ACCENT_SHIFTED_ICON,
         Settings.PREF_CUSTOM_ICON_NAMES,
         if (!rcbClassic) Settings.PREF_THEME_KEY_BORDERS else null,
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && (!rcbClassic || style == KeyboardTheme.STYLE_SOFT))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && (!rcbClassic || SoftStyle.of(style) != null))
             Settings.PREF_THEME_DAY_NIGHT else null,
         if (!rcbClassic) Settings.PREF_THEME_COLORS else null,
         if (dayNightMode && !rcbClassic) Settings.PREF_THEME_COLORS_NIGHT else null,
@@ -122,7 +123,7 @@ fun AppearanceScreen(
             || prefs.getBoolean(Settings.PREF_ENABLE_SPLIT_KEYBOARD_FOLDED_LANDSCAPE, Defaults.PREF_ENABLE_SPLIT_KEYBOARD)
             )
             Settings.PREF_SPLIT_SPACER_SCALE_PREFIX else null,
-        if (mechanical || style == KeyboardTheme.STYLE_RETRO || style == KeyboardTheme.STYLE_SOFT || prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS) && !rcbClassic)
+        if (mechanical || style == KeyboardTheme.STYLE_RETRO || SoftStyle.of(style) != null || prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS) && !rcbClassic)
             Settings.PREF_KEY_GAP_SCALE_PREFIX else null,
         Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX,
         Settings.PREF_BOTTOM_ROW_SCALE_PREFIX,
@@ -155,6 +156,7 @@ private fun styleThumbnail(style: String) = when (style) {
     KeyboardTheme.STYLE_MECHANICAL -> R.drawable.style_preview_mechanical
     KeyboardTheme.STYLE_RETRO -> R.drawable.style_preview_retro
     KeyboardTheme.STYLE_SOFT -> R.drawable.style_preview_soft
+    KeyboardTheme.STYLE_CLEAR -> R.drawable.style_preview_clear
     else -> null
 }
 

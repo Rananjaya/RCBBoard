@@ -848,7 +848,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         final int height = key.getHeight();
         paint.setTextAlign(Align.CENTER);
         // RCBBoard Mechanical: same smaller lettering as the keys
-        paint.setTextSize(mLanguageOnSpacebarTextSize * (isSoftStyle() ? SoftKeys.SPACE_BAR_LABEL_SCALE : mechanicalTypeface() != null ? MECHANICAL_LABEL_SCALE : 1f));
+        paint.setTextSize(mLanguageOnSpacebarTextSize * (isSoftStyle() ? SoftStyle.SPACE_BAR_LABEL_SCALE : mechanicalTypeface() != null ? MECHANICAL_LABEL_SCALE : 1f));
         final String customText = Settings.getValues().mSpaceBarText;
         final String spaceText;
         if (!customText.isEmpty()) {
