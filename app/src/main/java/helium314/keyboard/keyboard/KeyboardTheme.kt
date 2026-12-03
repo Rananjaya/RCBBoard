@@ -54,8 +54,10 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
         const val STYLE_MECHANICAL = "Mechanical"
         /** RCBBoard: retro keycaps (white, slate modifiers and coloured keys), no light, see [RetroKeyDrawable] */
         const val STYLE_RETRO = "Retro"
-        /** RCBBoard: light rounded keys with a soft shadow, fixed colours and measures, see [SoftKeys] */
+        /** RCBBoard: light rounded keys with a soft shadow, fixed colours and measures, see [SoftStyle] */
         const val STYLE_SOFT = "Soft"
+        /** RCBBoard: flat rounded keys with a coloured enter key, see [SoftStyle] */
+        const val STYLE_CLEAR = "Clear"
 
         // new themes that are just colors
         const val THEME_LIGHT = "light"
@@ -91,7 +93,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             if (!isNight) THEME_SAND else null,
             THEME_VIOLETTE
         )
-        val STYLES = arrayOf(STYLE_MATERIAL, STYLE_HOLO, STYLE_ROUNDED, STYLE_RCB_CLASSIC, STYLE_MECHANICAL, STYLE_RETRO, STYLE_SOFT)
+        val STYLES = arrayOf(STYLE_MATERIAL, STYLE_HOLO, STYLE_ROUNDED, STYLE_RCB_CLASSIC, STYLE_MECHANICAL, STYLE_RETRO, STYLE_SOFT, STYLE_CLEAR)
 
         // These should be aligned with Keyboard.themeId and Keyboard.Case.keyboardTheme
         // attributes' values in attrs.xml.
@@ -132,7 +134,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             val matchingId = when (style) {
                 STYLE_HOLO -> THEME_ID_HOLO_BASE
                 STYLE_RCB_CLASSIC -> THEME_ID_RCB_CLASSIC // key borders are part of the style
-                STYLE_MECHANICAL, STYLE_RETRO, STYLE_SOFT -> THEME_ID_LXX_BASE_BORDER // Material layout with key gaps, keycaps drawn in code
+                STYLE_MECHANICAL, STYLE_RETRO, STYLE_SOFT, STYLE_CLEAR -> THEME_ID_LXX_BASE_BORDER // Material layout with key gaps, keycaps drawn in code
                 STYLE_ROUNDED -> if (borders) THEME_ID_ROUNDED_BASE_BORDER else THEME_ID_ROUNDED_BASE
                 else -> if (borders) THEME_ID_LXX_BASE_BORDER else THEME_ID_LXX_BASE
             }
@@ -156,8 +158,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             // RCB Classic has fixed colors: they are part of the BlackBerry 10 look, and the key drawables are not tinted
             if (themeStyle == STYLE_RCB_CLASSIC)
                 return RcbClassicColors(context)
-            if (themeStyle == STYLE_SOFT)
-                return softColors(if (isNight) SoftColors.DARK else SoftColors.LIGHT)
+            SoftStyle.of(themeStyle)?.let { return softColors(it.styleName, it.colors(isNight)) }
             if (themeStyle == STYLE_RETRO)
                 return retroColors()
             if (themeStyle == STYLE_MECHANICAL)
@@ -201,9 +202,9 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             )
         }
 
-        /** colours of the Soft Keys style, follows day and night like the other styles */
-        fun softColors(soft: SoftColors): Colors = DefaultColors(
-            themeStyle = STYLE_SOFT,
+        /** colours of a [SoftStyle], follows day and night like the other styles */
+        fun softColors(style: String, soft: SoftColors): Colors = DefaultColors(
+            themeStyle = style,
             hasKeyBorders = true,
             accent = soft.accent,
             background = soft.board,

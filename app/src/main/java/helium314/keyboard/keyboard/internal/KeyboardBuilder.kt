@@ -76,7 +76,7 @@ open class KeyboardBuilder<KP : KeyboardParams>(protected val mContext: Context,
         // add label source only if popup key type enabled
         sv.mPopupKeyHintOrder.forEach { if (it in sv.mPopupKeyOrder) mParams.mPopupKeyHintOrder.add(it) }
         // RCBBoard: the symbols are part of the Soft Keys style
-        if (sv.mIsSoftStyle && POPUP_KEYS_SYMBOLS !in mParams.mPopupKeyHintOrder) mParams.mPopupKeyHintOrder.add(POPUP_KEYS_SYMBOLS)
+        if (sv.mSoftStyle?.showsNumbersAndSymbols == true && POPUP_KEYS_SYMBOLS !in mParams.mPopupKeyHintOrder) mParams.mPopupKeyHintOrder.add(POPUP_KEYS_SYMBOLS)
     }
 
     // todo: remnant of old parser, replace it if reasonably simple

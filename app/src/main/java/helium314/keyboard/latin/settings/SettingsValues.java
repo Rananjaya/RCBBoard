@@ -18,11 +18,14 @@ import android.view.inputmethod.InputMethodSubtype;
 import androidx.annotation.NonNull;
 import androidx.core.util.TypedValueCompat;
 
+import androidx.annotation.Nullable;
+
 import helium314.keyboard.compat.ConfigurationCompatKt;
 import helium314.keyboard.compat.IsLockedCompatKt;
 import helium314.keyboard.keyboard.KeyboardActionListener;
 import helium314.keyboard.keyboard.FretPredictions;
 import helium314.keyboard.keyboard.KeyboardTheme;
+import helium314.keyboard.keyboard.SoftStyle;
 import helium314.keyboard.keyboard.internal.KeyboardState;
 import helium314.keyboard.keyboard.internal.keyboard_parser.LocaleKeyboardInfos;
 import helium314.keyboard.latin.InputAttributes;
@@ -130,7 +133,8 @@ public class SettingsValues {
     public final float mKeyboardHeightScale;
     /** RCBBoard: RCB Classic style has its own BlackBerry 10 inspired default keyboard height */
     public final boolean mIsRcbClassicStyle;
-    public final boolean mIsSoftStyle;
+    /** Soft Keys or Clear Keys, null in other styles */
+    @Nullable public final SoftStyle mSoftStyle;
     // RCBBoard: Mechanical style
     public final boolean mIsMechanicalStyle;
     public final boolean mMechanicalKeypressAnimation;
@@ -306,7 +310,7 @@ public class SettingsValues {
         mFloatingWidth = SettingsKt.readFloatingWidth(context);
         mFloatingHeight = mIsFloatingKeyboard ? SettingsKt.readFloatingHeight(context) : 0;
         mKeyboardHeightScale = mIsFloatingKeyboard ? 1f : Settings.readHeightScale(prefs, isLandscape, isFolded);
-        mIsSoftStyle = KeyboardTheme.STYLE_SOFT.equals(prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE));
+        mSoftStyle = SoftStyle.of(prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE));
         mIsRcbClassicStyle = KeyboardTheme.STYLE_RCB_CLASSIC.equals(prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE));
         mIsMechanicalStyle = KeyboardTheme.STYLE_MECHANICAL.equals(prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE));
         mMechanicalKeypressAnimation = prefs.getBoolean(Settings.PREF_MECHANICAL_KEYPRESS_ANIMATION, Defaults.PREF_MECHANICAL_KEYPRESS_ANIMATION);

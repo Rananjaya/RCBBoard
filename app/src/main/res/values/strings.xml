@@ -737,6 +737,7 @@ New dictionary:
     <string name="style_name_Mechanical" tools:keep="@string/style_name_Mechanical">Mechanical Gaming</string>
     <string name="style_name_Retro" tools:keep="@string/style_name_Retro">Retro</string>
     <string name="style_name_Soft" tools:keep="@string/style_name_Soft">Soft Keys</string>
+    <string name="style_name_Clear" tools:keep="@string/style_name_Clear">Clear Keys</string>
     <!-- Mechanical style: live preview of the keyboard lighting in the settings -->
     <string name="mechanical_preview">Lighting preview</string>
     <!-- Mechanical style: dark or light keycaps -->
