@@ -53,33 +53,12 @@ Users can't add dictionaries from files any more. The switch is `RcbFeatures.DIC
 
 The bundled dictionaries are loaded as before. To allow adding dictionaries again, set the constant to `true` and put the intent filter back in the manifest.
 
-## Glide typing – off by default
+## Glide typing – on, English only
 
-Glide (gesture) typing needs a closed-source native library. RCBBoard does not include it. Before, the user could load it from a file (*Advanced → Load gesture typing library*), or the system library was used when available. That library replaces RCBBoard's own native library (`libjni_latinime`), the dictionary engine included.
-
-### The flag
-
-| | |
-| --- | --- |
-| Constant | `RcbFeatures.GLIDE_TYPING_ENABLED` in `app/src/main/java/helium314/keyboard/latin/define/RcbFeatures.kt` |
-| Set by | the build config field `GLIDE_TYPING_ENABLED` in `app/build.gradle.kts` (`defaultConfig`) |
-| Default | `false` |
-| Turn on | change the default in `app/build.gradle.kts`, or build with `./gradlew assembleRelease -PrcbboardGlideTyping=true` |
-
-There is no setting for it in the app, and users can't change it.
-
-### What the flag controls
-
-When `false`:
-
-- `JniUtils` loads neither the user-supplied library (`files/libjni_latinime.so`) nor the system glide library, only RCBBoard's own native library. `JniUtils.sHaveGestureLib` therefore stays `false`. A library file loaded earlier is left in place, but not loaded.
-- `SettingsValues.mGestureInputEnabled` is always `false`, so the keyboard never starts glide input.
-- *Load gesture typing library* is not shown in Advanced, and it is not registered at all, so the settings search can't find it (`AdvancedScreen.kt`, `RcbFeatures.isGestureLibraryLoadingEnabled()`).
-- The *Gesture typing* and *Gesture data* menu entries, all gesture typing settings, the glide-only text correction settings ("Autospace before/after gesture typing a word"), the gesture data reminder and the welcome wizard's glide typing hint are hidden, also from search. These depend on `sHaveGestureLib` (`MainSettingsScreen.kt`, `SettingsContainer.kt`, `TextCorrectionScreen.kt`, `SettingsActivity.kt`, `WelcomeWizard.kt`, `GestureDataGathering*.kt`).
-
-When `true`, everything works as before, including loading a library from a file. The `nouserlib` build type still never loads a user-supplied library.
-
-No glide typing code was deleted: the gesture detection (`PointerTracker`, `GestureStrokeRecognitionPoints`, `BatchInputArbiter`), the gesture typing settings screen, the gesture data code and `LoadGestureLibPreference.kt` are all still there.
+See [glide-typing.md](glide-typing.md). `RcbFeatures.GLIDE_TYPING_ENABLED` is set by the build config field
+`GLIDE_TYPING_ENABLED` in `app/build.gradle.kts`, default `true`; build with `-PrcbboardGlideTyping=false` to leave it out.
+Loading a closed source glide typing library (`RcbFeatures.isGestureLibraryLoadingEnabled()`) and HeliBoard's swipe data
+collection (`RcbFeatures.GESTURE_DATA_GATHERING_ENABLED`) are always off and not shown.
 
 ## Fret predictions – on for personal builds, off for public releases
 
@@ -103,7 +82,7 @@ There is no setting for it in the app, and users can't change it.
 | Build | Command |
 | --- | --- |
 | Personal APK (with Fret predictions) | `./gradlew :app:assembleRelease` |
-| Public APK and AAB (as `release.yml`) | `./gradlew :app:assembleRelease :app:bundleRelease -PrcbboardGlideTyping=false -PrcbboardFretPredictions=false` |
+| Public APK and AAB (as `release.yml`) | `./gradlew :app:assembleRelease :app:bundleRelease -PrcbboardFretPredictions=false` |
 | Development (debug) APK | `./gradlew :app:assembleDebug` (with predictions), add `-PrcbboardFretPredictions=false` to check the public behaviour |
 | Unit tests, public configuration | `./gradlew --init-script .github/ci-unit-tests.init.gradle :app:testRunTestsUnitTest -Pandroid.onlyEnableUnitTestForTheTestedBuildType=false -PrcbboardFretPredictions=false` |
 
