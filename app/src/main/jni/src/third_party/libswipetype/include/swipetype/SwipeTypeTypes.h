@@ -1,3 +1,5 @@
+// Based on libswipetype (https://github.com/libswipetype/libswipetype), licensed under Apache-2.0, see LICENSE.
+// Modified for RCBBoard in 2026, see README.md in the libswipetype folder.
 #pragma once
 
 #include <cstdint>
@@ -8,7 +10,6 @@
  *
  * This file contains all fundamental types used across the library.
  * It has no dependencies beyond the C++ standard library.
- * Modified for RCBBoard, see ../../README.md.
  */
 
 namespace swipetype {

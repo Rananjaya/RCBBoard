@@ -2,7 +2,7 @@
 
 Glide typing recognition, from https://github.com/libswipetype/libswipetype, directory `swipetype-core`,
 commit `b4d2f26319b3aba6f184c9a9fae0af8d2dcbeeae` (0.1.0-dev). Licence: Apache-2.0, see `LICENSE`.
-The unchanged files were committed first, so the git history of this folder shows every change.
+To see every change, compare this folder with `swipetype-core` of that commit.
 
 Changed for RCBBoard (all files in `include` and `src`):
 

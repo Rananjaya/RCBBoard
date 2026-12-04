@@ -1,3 +1,5 @@
+// Based on libswipetype (https://github.com/libswipetype/libswipetype), licensed under Apache-2.0, see LICENSE.
+// Modified for RCBBoard in 2026, see README.md in the libswipetype folder.
 #include "swipetype/GestureEngine.h"
 #include "swipetype/IdealPathGenerator.h"
 #include "swipetype/PathProcessor.h"
