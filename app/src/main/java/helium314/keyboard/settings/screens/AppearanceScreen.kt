@@ -87,6 +87,7 @@ fun AppearanceScreen(
         if (rcbClassic && !mechanical && RcbFeatures.FRET_PREDICTIONS_ENABLED) Settings.PREF_FRET_PREDICTIONS else null,
         if (mechanical) SettingsWithoutKey.MECHANICAL_PREVIEW else null,
         if (mechanical) Settings.PREF_MECHANICAL_KEYCAPS else null,
+        if (SoftStyle.of(style) != null) Settings.PREF_SOFT_STYLE_DARK_MODE else null,
         if (mechanical) Settings.PREF_MECHANICAL_BACKGROUND else null,
         if (mechanical && ownBackground) SettingsWithoutKey.BACKGROUND_IMAGE else null,
         if (mechanical && ownBackground) SettingsWithoutKey.BACKGROUND_IMAGE_LANDSCAPE else null,
@@ -107,7 +108,7 @@ fun AppearanceScreen(
         Settings.PREF_ACCENT_SHIFTED_ICON,
         Settings.PREF_CUSTOM_ICON_NAMES,
         if (!rcbClassic) Settings.PREF_THEME_KEY_BORDERS else null,
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && (!rcbClassic || SoftStyle.of(style) != null))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && !rcbClassic)
             Settings.PREF_THEME_DAY_NIGHT else null,
         if (!rcbClassic) Settings.PREF_THEME_COLORS else null,
         if (dayNightMode && !rcbClassic) Settings.PREF_THEME_COLORS_NIGHT else null,
@@ -196,6 +197,15 @@ fun createAppearanceSettings(context: Context) = listOf(
     },
     Setting(context, SettingsWithoutKey.MECHANICAL_PREVIEW, R.string.mechanical_preview) {
         MechanicalPreview()
+    },
+    Setting(context, Settings.PREF_SOFT_STYLE_DARK_MODE, R.string.soft_style_dark_mode) { setting ->
+        val ctx = LocalContext.current
+        val items = listOf(
+            ctx.getString(R.string.mechanical_keycaps_system) to SoftStyle.DARK_MODE_SYSTEM,
+            ctx.getString(R.string.mechanical_keycaps_light) to SoftStyle.DARK_MODE_LIGHT,
+            ctx.getString(R.string.mechanical_keycaps_dark) to SoftStyle.DARK_MODE_DARK,
+        )
+        ListPreference(setting, items, Defaults.PREF_SOFT_STYLE_DARK_MODE) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
     Setting(context, Settings.PREF_MECHANICAL_KEYCAPS, R.string.mechanical_keycaps) { setting ->
         val ctx = LocalContext.current

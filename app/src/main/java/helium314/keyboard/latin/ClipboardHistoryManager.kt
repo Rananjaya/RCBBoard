@@ -6,6 +6,8 @@ import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.text.InputType
@@ -14,6 +16,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.inputmethod.InputContentInfoCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
@@ -250,9 +253,23 @@ class ClipboardHistoryManager(
         clipIcon?.let { colors.setColor(it, ColorType.CLIPBOARD_SUGGESTION_ICON) }
         colors.setColor(closeButton, ColorType.REMOVE_SUGGESTION_ICON)
         colors.setBackground(binding.root, ColorType.CLIPBOARD_SUGGESTION_BACKGROUND)
+        // RCBBoard: the chip takes its background from the board, but its text from the keys. In styles with light
+        // keys on a dark board (Retro) the text would be dark on dark, so use a colour that can be read on the chip.
+        readableOn(colors.get(ColorType.CLIPBOARD_SUGGESTION_BACKGROUND), colors.get(ColorType.KEY_TEXT))?.let { fg ->
+            textView.setTextColor(fg)
+            clipIcon?.colorFilter = PorterDuffColorFilter(fg, PorterDuff.Mode.SRC_IN)
+            closeButton.setColorFilter(fg, PorterDuff.Mode.SRC_IN)
+        }
 
         clipboardSuggestionView = binding.root
         return clipboardSuggestionView
+    }
+
+    /** RCBBoard: null if [text] can be read on [background], otherwise a light or dark colour that can */
+    private fun readableOn(background: Int, text: Int): Int? {
+        val bg = ColorUtils.setAlphaComponent(background, 0xFF)
+        if (ColorUtils.calculateContrast(ColorUtils.setAlphaComponent(text, 0xFF), bg) >= MIN_CHIP_CONTRAST) return null
+        return if (ColorUtils.calculateLuminance(bg) < 0.4) 0xFFE6E7EA.toInt() else 0xFF202124.toInt()
     }
 
     private fun removeClipboardSuggestion() {
@@ -268,6 +285,8 @@ class ClipboardHistoryManager(
 
     companion object {
         private val TAG = "ClipboardHistoryManager"
+        /** RCBBoard: least contrast of the clipboard chip's text (WCAG large text) */
+        private const val MIN_CHIP_CONTRAST = 3.0
 
         // avoid showing the current suggestion because it has been dismissed or pasted
         private var dontShowCurrentSuggestion: Boolean = false

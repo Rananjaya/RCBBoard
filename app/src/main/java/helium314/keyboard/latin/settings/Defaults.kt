@@ -8,6 +8,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import helium314.keyboard.keyboard.KeyboardActionListener
 import helium314.keyboard.keyboard.KeyboardTheme
+import helium314.keyboard.keyboard.SoftStyle
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.common.Constants.Separators
 import helium314.keyboard.latin.common.Constants.Subtype.ExtraValue
@@ -59,6 +60,7 @@ object Defaults {
     const val PREF_MECHANICAL_BACKGROUND = "none"
     const val PREF_APP_ICON = "classic"
     const val PREF_MECHANICAL_KEYCAPS = "dark"
+    const val PREF_SOFT_STYLE_DARK_MODE = SoftStyle.DARK_MODE_SYSTEM
     const val PREF_MECHANICAL_SOUND = false
     fun PREF_ICON_STYLE(prefs: SharedPreferences) = prefs.getString(Settings.PREF_THEME_STYLE, PREF_THEME_STYLE)!!
     const val PREF_ACCENT_SHIFTED_ICON = false
