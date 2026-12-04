@@ -158,7 +158,11 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             // RCB Classic has fixed colors: they are part of the BlackBerry 10 look, and the key drawables are not tinted
             if (themeStyle == STYLE_RCB_CLASSIC)
                 return RcbClassicColors(context)
-            SoftStyle.of(themeStyle)?.let { return softColors(it.styleName, it.colors(isNight)) }
+            SoftStyle.of(themeStyle)?.let {
+                val dark = SettingsActivity.forceNight ?: SoftStyle.isDark(
+                    prefs.getString(Settings.PREF_SOFT_STYLE_DARK_MODE, Defaults.PREF_SOFT_STYLE_DARK_MODE), ResourceUtils.isNight(context.resources))
+                return softColors(it.styleName, it.colors(dark))
+            }
             if (themeStyle == STYLE_RETRO)
                 return retroColors()
             if (themeStyle == STYLE_MECHANICAL)

@@ -74,6 +74,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_MECHANICAL_HEADER_LIGHT = "mechanical_header_light";
     public static final String PREF_MECHANICAL_BACKGROUND = "mechanical_background";
     public static final String PREF_MECHANICAL_KEYCAPS = "mechanical_keycaps";
+    public static final String PREF_SOFT_STYLE_DARK_MODE = "soft_style_dark_mode";
     public static final String PREF_MECHANICAL_SOUND = "mechanical_sound";
     public static final String PREF_ICON_STYLE = "icon_style";
     public static final String PREF_ACCENT_SHIFTED_ICON = "accent_shifted_icon";

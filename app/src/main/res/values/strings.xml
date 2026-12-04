@@ -745,6 +745,7 @@ New dictionary:
     <string name="mechanical_preview">Lighting preview</string>
     <!-- Mechanical style: dark or light keycaps -->
     <string name="mechanical_keycaps">Keycaps</string>
+    <string name="soft_style_dark_mode">Dark mode</string>
     <string name="mechanical_keycaps_dark">Dark</string>
     <string name="mechanical_keycaps_light">Light</string>
     <string name="mechanical_keycaps_system">Follow system (light or dark mode)</string>

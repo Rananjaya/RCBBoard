@@ -118,6 +118,18 @@ enum class SoftStyle(
             listOf("-", "'", "\"", ":", ";", ",", "?"),
         )
 
+        const val DARK_MODE_LIGHT = "light"
+        const val DARK_MODE_DARK = "dark"
+        const val DARK_MODE_SYSTEM = "system"
+
+        /** whether the keys are dark: chosen in the style's Dark mode setting, or Android's dark theme */
+        @JvmStatic
+        fun isDark(darkMode: String?, systemIsDark: Boolean) = when (darkMode) {
+            DARK_MODE_DARK -> true
+            DARK_MODE_LIGHT -> false
+            else -> systemIsDark
+        }
+
         /** null if the theme style [name] is not one of these */
         @JvmStatic fun of(name: String?) = entries.firstOrNull { it.styleName == name }
     }
