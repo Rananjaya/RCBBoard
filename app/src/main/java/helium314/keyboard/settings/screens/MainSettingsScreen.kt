@@ -13,6 +13,13 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import helium314.keyboard.latin.define.RcbFeatures
 import helium314.keyboard.latin.utils.getActivity
+import helium314.keyboard.latin.utils.TypingStats
+import helium314.keyboard.settings.dialogs.ConfirmationDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.font.FontWeight
+import java.text.DateFormat
+import java.text.NumberFormat
+import java.util.Date
 import helium314.keyboard.settings.onboarding.Onboarding
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.background
@@ -110,6 +117,7 @@ fun MainSettingsScreen(
                 Modifier.verticalScroll(rememberScrollState()).then(Modifier.padding(innerPadding)).padding(bottom = 8.dp)
             ) {
                 SetupCard()
+                TypingStatsCard()
                 MenuGroup(stringResource(R.string.main_menu_group_typing)) {
                     MenuItem(
                         title = stringResource(R.string.language_and_layouts_title),
@@ -238,6 +246,62 @@ private fun SetupCard() {
                 Text(stringResource(R.string.setup_card_action))
             }
         }
+    }
+}
+
+/** RCBBoard: how many new words the keyboard learned and how many words it autocorrected (numbers only) */
+@Composable
+private fun TypingStatsCard() {
+    val ctx = LocalContext.current
+    var counts by remember { mutableStateOf(TypingStats.read(ctx)) }
+    var showReset by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { // the keyboard may be typing in the search field meanwhile
+        while (true) {
+            delay(2000)
+            counts = TypingStats.read(ctx)
+        }
+    }
+    val numbers = NumberFormat.getIntegerInstance()
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp).fillMaxWidth()
+    ) {
+        Column(Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.stats_card_title), style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.weight(1f).semantics { heading() })
+                TextButton(onClick = { showReset = true }) {
+                    Text(stringResource(R.string.stats_reset), color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            Row(Modifier.padding(end = 12.dp)) {
+                StatNumber(numbers.format(counts.wordsLearned), stringResource(R.string.stats_words_learned), Modifier.weight(1f))
+                StatNumber(numbers.format(counts.autocorrections), stringResource(R.string.stats_autocorrections), Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.stats_since, DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(counts.since))),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.padding(end = 12.dp)
+            )
+        }
+    }
+    if (showReset)
+        ConfirmationDialog(
+            onDismissRequest = { showReset = false },
+            onConfirmed = { TypingStats.reset(ctx); counts = TypingStats.read(ctx) },
+            content = { Text(stringResource(R.string.stats_reset_confirm)) },
+            confirmButtonText = stringResource(R.string.stats_reset),
+        )
+}
+
+@Composable
+private fun StatNumber(value: String, label: String, modifier: Modifier) {
+    Column(modifier.semantics(mergeDescendants = true) {}) {
+        Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSecondaryContainer)
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
     }
 }
 

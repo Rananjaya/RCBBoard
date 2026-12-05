@@ -76,4 +76,11 @@
     <string name="setup_card_not_enabled">RCBBoard is not turned on yet.</string>
     <string name="setup_card_not_current">RCBBoard is not your current keyboard.</string>
     <string name="setup_card_action">Set up</string>
+    <!-- RCBBoard: typing stats card at the top of the settings -->
+    <string name="stats_card_title">Your typing</string>
+    <string name="stats_words_learned">Words learned</string>
+    <string name="stats_autocorrections">Autocorrections</string>
+    <string name="stats_since">Since %s · counts only, no words are saved</string>
+    <string name="stats_reset">Reset</string>
+    <string name="stats_reset_confirm">Set both counts back to zero? Learned words stay learned.</string>
 </resources>
