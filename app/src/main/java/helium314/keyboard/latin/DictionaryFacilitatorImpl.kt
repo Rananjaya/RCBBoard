@@ -451,7 +451,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
 
             // RCBBoard: count words the main dictionary doesn't have, the first time they are learned (only the number)
             // (a capitalised dictionary word, e.g. at the start of a sentence, is not new)
-            val isNewWord = mainFreq <= 0 && !userHistoryDictionary.isInDictionary(wordToUse)
+            val isNewWord = mainFreq <= 0 && !userHistoryDictionary.hasEntry(wordToUse)
                     && (dictionaryGroup.getDict(Dictionary.TYPE_MAIN)?.getFrequency(word.lowercase(dictionaryGroup.locale)) ?: 0) <= 0
             UserHistoryDictionary.addToDictionary(userHistoryDictionary, ngramContext, wordToUse, isValid, timeStampInSeconds)
             if (isNewWord) TypingStats.onWordLearned()

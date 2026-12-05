@@ -42,6 +42,12 @@ object TypingStats {
         p.edit { putLong(key, p.getLong(key, 0) + 1) }
     }
 
+    /** for backup and restore of the counts */
+    fun prefs(context: Context): SharedPreferences {
+        init(context)
+        return prefs!!
+    }
+
     class Counts(val wordsLearned: Long, val autocorrections: Long, val since: Long)
 
     fun read(context: Context): Counts {
