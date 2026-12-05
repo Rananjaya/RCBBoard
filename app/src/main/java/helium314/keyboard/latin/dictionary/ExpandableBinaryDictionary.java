@@ -397,6 +397,29 @@ abstract public class ExpandableBinaryDictionary extends Dictionary {
         return false;
     }
 
+    /**
+     * RCBBoard: whether the dictionary has an entry for [word], even one with too low a probability to count as a
+     * valid word (like a word typed only once into the user history). If the dictionary can't be read in time,
+     * the answer is true, so callers that count new words don't count too many.
+     */
+    public boolean hasEntry(final String word) {
+        reloadDictionaryIfRequired();
+        boolean lockAcquired = false;
+        try {
+            lockAcquired = mLock.readLock().tryLock(TIMEOUT_FOR_READ_OPS_IN_MILLISECONDS, TimeUnit.MILLISECONDS);
+            if (!lockAcquired) return true;
+            if (mBinaryDictionary == null) return true;
+            if (mBinaryDictionary.isInDictionary(word)) return true;
+            final WordProperty property = mBinaryDictionary.getWordProperty(word, false);
+            return property != null && (property.mProbabilityInfo.mCount > 0
+                    || property.mProbabilityInfo.hasHistoricalInfo());
+        } catch (final InterruptedException e) {
+            return true;
+        } finally {
+            if (lockAcquired) mLock.readLock().unlock();
+        }
+    }
+
     protected boolean isInDictionaryLocked(final String word) {
         if (mBinaryDictionary == null) return false;
         return mBinaryDictionary.isInDictionary(word);
