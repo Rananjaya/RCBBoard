@@ -37,6 +37,7 @@ import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.getSecondaryLocales
 import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.latin.utils.TypingStats
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -448,7 +449,12 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                 it.removeFromBlacklist(word)
             }
 
+            // RCBBoard: count words the main dictionary doesn't have, the first time they are learned (only the number)
+            // (a capitalised dictionary word, e.g. at the start of a sentence, is not new)
+            val isNewWord = mainFreq <= 0 && !userHistoryDictionary.isInDictionary(wordToUse)
+                    && (dictionaryGroup.getDict(Dictionary.TYPE_MAIN)?.getFrequency(word.lowercase(dictionaryGroup.locale)) ?: 0) <= 0
             UserHistoryDictionary.addToDictionary(userHistoryDictionary, ngramContext, wordToUse, isValid, timeStampInSeconds)
+            if (isNewWord) TypingStats.onWordLearned()
             if (!isValid) synchronized(recentlyLearnedUnknown) {
                 recentlyLearnedUnknown.remove(word)
                 recentlyLearnedUnknown[word] = System.currentTimeMillis()

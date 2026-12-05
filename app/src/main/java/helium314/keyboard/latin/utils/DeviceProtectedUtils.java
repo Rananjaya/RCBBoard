@@ -48,6 +48,11 @@ public final class DeviceProtectedUtils {
         return context.getSharedPreferences(context.getPackageName() + "_preferences", Context.MODE_PRIVATE);
     }
 
+    /** RCBBoard: a separate preferences file [name] in the same storage as the settings (not part of them) */
+    public static SharedPreferences getSharedPreferences(final Context context, final String name) {
+        return getDeviceProtectedContext(context).getSharedPreferences(name, Context.MODE_PRIVATE);
+    }
+
     public static File getFilesDir(final Context context) {
         return getDeviceProtectedContext(context).getFilesDir();
     }

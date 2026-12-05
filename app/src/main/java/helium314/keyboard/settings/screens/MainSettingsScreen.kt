@@ -13,6 +13,21 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import helium314.keyboard.latin.define.RcbFeatures
 import helium314.keyboard.latin.utils.getActivity
+import helium314.keyboard.latin.utils.TypingStats
+import helium314.keyboard.settings.dialogs.ConfirmationDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.font.FontWeight
+import java.text.DateFormat
+import java.text.NumberFormat
+import java.util.Date
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.unit.sp
+import androidx.annotation.StringRes
 import helium314.keyboard.settings.onboarding.Onboarding
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.background
@@ -110,6 +125,7 @@ fun MainSettingsScreen(
                 Modifier.verticalScroll(rememberScrollState()).then(Modifier.padding(innerPadding)).padding(bottom = 8.dp)
             ) {
                 SetupCard()
+                TypingStatsCard()
                 MenuGroup(stringResource(R.string.main_menu_group_typing)) {
                     MenuItem(
                         title = stringResource(R.string.language_and_layouts_title),
@@ -238,6 +254,135 @@ private fun SetupCard() {
                 Text(stringResource(R.string.setup_card_action))
             }
         }
+    }
+}
+
+/** RCBBoard: how many new words the keyboard learned and how many words it autocorrected (numbers only) */
+@Composable
+private fun TypingStatsCard() {
+    val ctx = LocalContext.current
+    var counts by remember { mutableStateOf(TypingStats.read(ctx)) }
+    var showReset by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { // the keyboard may be typing in the search field meanwhile
+        while (true) {
+            delay(2000)
+            counts = TypingStats.read(ctx)
+        }
+    }
+    val numbers = NumberFormat.getIntegerInstance()
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp).fillMaxWidth()
+    ) {
+        Column(Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.stats_card_title), style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.weight(1f).semantics { heading() })
+                TextButton(onClick = { showReset = true }) {
+                    Text(stringResource(R.string.stats_reset), color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            Row(Modifier.padding(end = 12.dp)) {
+                StatNumber(numbers.format(counts.wordsLearned), stringResource(R.string.stats_words_learned), Modifier.weight(1f))
+                StatNumber(numbers.format(counts.autocorrections), stringResource(R.string.stats_autocorrections), Modifier.weight(1f))
+            }
+            Achievements(counts)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.stats_since, DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(counts.since))),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.padding(end = 12.dp)
+            )
+        }
+    }
+    if (showReset)
+        ConfirmationDialog(
+            onDismissRequest = { showReset = false },
+            onConfirmed = { TypingStats.reset(ctx); counts = TypingStats.read(ctx) },
+            content = { Text(stringResource(R.string.stats_reset_confirm)) },
+            confirmButtonText = stringResource(R.string.stats_reset),
+        )
+}
+
+/** RCBBoard: a milestone of the typing stats */
+private class Achievement(val emoji: String, @StringRes val name: Int, val goal: Long, val wordsLearned: Boolean) {
+    fun count(c: TypingStats.Counts) = if (wordsLearned) c.wordsLearned else c.autocorrections
+    fun unlocked(c: TypingStats.Counts) = count(c) >= goal
+}
+
+private val ACHIEVEMENTS = listOf(
+    Achievement("\uD83C\uDF31", R.string.achievement_first_word, 1, true),
+    Achievement("\uD83D\uDCD6", R.string.achievement_word_collector, 10, true),
+    Achievement("\uD83D\uDCDA", R.string.achievement_vocabulary_builder, 100, true),
+    Achievement("\uD83C\uDF93", R.string.achievement_walking_dictionary, 1000, true),
+    Achievement("\u270F\uFE0F", R.string.achievement_fixed_it, 10, false),
+    Achievement("\uD83D\uDEE0\uFE0F", R.string.achievement_typo_tamer, 100, false),
+    Achievement("\u2694\uFE0F", R.string.achievement_typo_slayer, 1000, false),
+    Achievement("\uD83C\uDFC6", R.string.achievement_typing_legend, 10000, false),
+)
+
+/** badges of [ACHIEVEMENTS] (locked ones faded), the selected or next one explained, and the way to the next one */
+@Composable
+private fun Achievements(counts: TypingStats.Counts) {
+    val unlocked = ACHIEVEMENTS.count { it.unlocked(counts) }
+    // the next one to reach: the locked achievement that is closest to its goal
+    val next = ACHIEVEMENTS.filterNot { it.unlocked(counts) }.maxByOrNull { it.count(counts).toFloat() / it.goal }
+    var selected by remember { mutableStateOf<Achievement?>(null) }
+    val onColor = MaterialTheme.colorScheme.onSecondaryContainer
+    val numbers = NumberFormat.getIntegerInstance()
+    Spacer(Modifier.height(16.dp))
+    Text(stringResource(R.string.achievements_title, unlocked, ACHIEVEMENTS.size), style = MaterialTheme.typography.titleSmall,
+        color = onColor, modifier = Modifier.semantics { heading() })
+    Spacer(Modifier.height(8.dp))
+    Row(Modifier.fillMaxWidth().padding(end = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        ACHIEVEMENTS.forEach { a ->
+            val isUnlocked = a.unlocked(counts)
+            val name = stringResource(a.name)
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(if (isUnlocked) MaterialTheme.colorScheme.surface else onColor.copy(alpha = 0.12f))
+                    .clickable(role = Role.Button) { selected = if (selected === a) null else a }
+                    .semantics {
+                        contentDescription = name
+                        this.selected = selected === a
+                    }
+            ) {
+                Text(a.emoji, fontSize = 18.sp, modifier = Modifier.alpha(if (isUnlocked) 1f else 0.3f))
+            }
+        }
+    }
+    val shown = selected ?: next
+    if (shown != null) {
+        Spacer(Modifier.height(10.dp))
+        val have = shown.count(counts)
+        val what = stringResource(if (shown.wordsLearned) R.string.achievement_goal_words else R.string.achievement_goal_corrections, numbers.format(shown.goal))
+        val status = if (have >= shown.goal) stringResource(R.string.achievement_unlocked)
+            else stringResource(R.string.achievement_to_go, numbers.format(shown.goal - have))
+        Text("${shown.emoji} ${stringResource(shown.name)}: $what · $status", style = MaterialTheme.typography.bodyMedium,
+            color = onColor, modifier = Modifier.padding(end = 12.dp))
+        Spacer(Modifier.height(6.dp))
+        LinearProgressIndicator(
+            progress = { (have.toFloat() / shown.goal).coerceIn(0f, 1f) },
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = onColor.copy(alpha = 0.15f),
+            modifier = Modifier.fillMaxWidth().padding(end = 12.dp),
+        )
+    } else {
+        Spacer(Modifier.height(10.dp))
+        Text(stringResource(R.string.achievement_all_done), style = MaterialTheme.typography.bodyMedium, color = onColor)
+    }
+}
+
+@Composable
+private fun StatNumber(value: String, label: String, modifier: Modifier) {
+    Column(modifier.semantics(mergeDescendants = true) {}) {
+        Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSecondaryContainer)
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
     }
 }
 

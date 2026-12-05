@@ -74,6 +74,7 @@ import helium314.keyboard.latin.utils.ScriptUtils;
 import helium314.keyboard.latin.utils.StatsUtils;
 import helium314.keyboard.latin.utils.TextPlacement;
 import helium314.keyboard.latin.utils.TextRange;
+import helium314.keyboard.latin.utils.TypingStats;
 import helium314.keyboard.latin.utils.TimestampKt;
 
 import java.util.ArrayList;
@@ -2371,6 +2372,8 @@ public final class InputLogic {
             final boolean isBatchMode = mWordComposer.isBatchMode();
             commitChosenWord(settingsValues, stringToCommit, LastComposedWord.COMMIT_TYPE_DECIDED_WORD, separator);
             if (!typedWord.equals(stringToCommit)) {
+                // RCBBoard: count it for the settings card (only the number), not in incognito mode
+                if (!settingsValues.mIncognitoModeEnabled) TypingStats.onAutocorrection();
                 // This will make the correction flash for a short while as a visual clue
                 // to the user that auto-correction happened. It has no other effect; in particular
                 // note that this won't affect the text inside the text field AT ALL: it only makes
