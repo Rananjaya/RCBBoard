@@ -83,4 +83,18 @@
     <string name="stats_since">Since %s · counts only, no words are saved</string>
     <string name="stats_reset">Reset</string>
     <string name="stats_reset_confirm">Set both counts back to zero? Learned words stay learned.</string>
+    <string name="achievements_title">Achievements %1$d of %2$d</string>
+    <string name="achievement_first_word">First word</string>
+    <string name="achievement_word_collector">Word collector</string>
+    <string name="achievement_vocabulary_builder">Vocabulary builder</string>
+    <string name="achievement_walking_dictionary">Walking dictionary</string>
+    <string name="achievement_fixed_it">Fixed it</string>
+    <string name="achievement_typo_tamer">Typo tamer</string>
+    <string name="achievement_typo_slayer">Typo slayer</string>
+    <string name="achievement_typing_legend">Typing legend</string>
+    <string name="achievement_goal_words">learn %s new words</string>
+    <string name="achievement_goal_corrections">%s autocorrections</string>
+    <string name="achievement_to_go">%s to go</string>
+    <string name="achievement_unlocked">unlocked</string>
+    <string name="achievement_all_done">All achievements unlocked!</string>
 </resources>
