@@ -23,6 +23,7 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.FileUtils
 import helium314.keyboard.latin.database.Database
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.TypingStats
 import helium314.keyboard.latin.utils.DeviceProtectedUtils
 import helium314.keyboard.latin.utils.ExecutorUtils
 import helium314.keyboard.latin.utils.LayoutUtilsCustom
@@ -151,6 +152,10 @@ private fun backupLauncher(onError: (String) -> Unit): ManagedActivityResultLaun
                     zipStream.putNextEntry(ZipEntry(PROTECTED_PREFS_FILE_NAME))
                     settingsToJsonStream(ctx.protectedPrefs().all, zipStream)
                     zipStream.closeEntry()
+                    // RCBBoard: counts and achievements of the typing stats card
+                    zipStream.putNextEntry(ZipEntry(TYPING_STATS_FILE_NAME))
+                    settingsToJsonStream(TypingStats.prefs(ctx).all, zipStream)
+                    zipStream.closeEntry()
                     zipStream.close()
                 }
             } catch (t: Throwable) {
@@ -213,6 +218,13 @@ private fun restoreLauncher(onError: (String) -> Unit): ManagedActivityResultLau
                                 prefs.edit { clear() }
                                 anyMatch = true
                                 readJsonLinesToSettings(prefLines, prefs)
+                            } else if (entry.name == TYPING_STATS_FILE_NAME) {
+                                // RCBBoard: older backups don't have it, then the current counts stay
+                                val statsLines = String(zip.readBytes()).split("\n")
+                                val stats = TypingStats.prefs(ctx)
+                                stats.edit { clear() }
+                                readJsonLinesToSettings(statsLines, stats)
+                                anyMatch = true
                             } else if (entry.name == PROTECTED_PREFS_FILE_NAME) {
                                 val prefLines = String(zip.readBytes()).split("\n")
                                 val protectedPrefs = ctx.protectedPrefs()
@@ -393,6 +405,7 @@ internal class RestoreDirectories(dirs: List<File>) {
 
 private const val PREFS_FILE_NAME = "preferences.json"
 private const val PROTECTED_PREFS_FILE_NAME = "protected_preferences.json"
+private const val TYPING_STATS_FILE_NAME = "typing_stats.json"
 
 /** dictionaries the user added from files */
 private val userDictionaryFilePattern = "dicts${File.separator}.*${File.separator}.*user\\.dict".toRegex()
